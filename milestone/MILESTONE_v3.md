@@ -247,14 +247,17 @@ Planned for v4, in priority order:
 
 ## Film (v3.2)
 
-`video/hunting_the_best_ticket_v32.mp4` (110 s, 1280 x 720, made by `scripts/make_video.py`) tells the study
-in seven scenes. Everything in it is simulation output from the v3.2 run:
+`video/hunting_the_best_ticket_v32.mp4` (127 s, 1280 x 720, made by `scripts/make_video.py`) tells the study
+in nine scenes. It opens with a real photograph of the Grote Zaal (Ellywa, CC BY-SA 4.0, Wikimedia Commons;
+credited on screen and in `data/images/ATTRIBUTION.md`) and a page of model details. Everything after that is
+simulation output from the v3.2 run:
 
 - **Wavefronts:** the stored ear-height plan and long-section pressure slices of the soloist and timpani
   impulses (`impulse_0.npz` and `impulse_8.npz`), slowed down about 30 times. The click heard over them is
   the simulated impulse response at the best seat.
 - **Score map:** all 1,954 seats coloured by score percentile.
-- **Listening:** the dry stems, then the Allegretto sketch from the best seat, the worst seat and the €59
+- **Listening:** each seat page names the hall section in large type and shows the simulated ear-height
+  wavefront over the plan, with that section highlighted and the seat ringed. The clips: the dry stems, then the Allegretto sketch from the best seat, the worst seat and the €59
   seat, then the violin line from the best seat and from Podium L row 14. All seat clips share one gain, so
   the level differences are the hall's.
 - **Verdict:** the best seat on sale per price zone, the gates, and the limits.

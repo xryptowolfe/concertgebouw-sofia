@@ -28,6 +28,8 @@ W, H, FPS, FS = 1280, 720, 30, 22050
 BG, INK, GILT, DIM, WINE = "#120a0c", "#f1e9e4", "#d6a648", "#8c7b78", "#5b1a24"
 WAVE = LinearSegmentedColormap.from_list("wave", ["#9cc3ff", "#3f6fb5", "#14090b", "#d9822b", "#ffd28a"])
 SCORE = LinearSegmentedColormap.from_list("score", ["#3a2a6a", "#7a3b7d", "#c4584f", "#e8a33d", "#fff1a8"])
+PHOTO = "20170205_Rondleiding_Concertgebouw_Amsterdam_-_orgel_grote_zaal.jpg"
+PHOTO_CREDIT = "Photo: Ellywa, CC BY-SA 4.0, via Wikimedia Commons (organ end of the Grote Zaal, 2017)"
 SERIF = {"family": "DejaVu Serif", "weight": "bold"}
 plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK, "axes.facecolor": BG, "figure.facecolor": BG})
 
@@ -67,13 +69,15 @@ class Film:
         self.Z = np.array([s["Z"] for s in self.S])
         self.kind = np.array([s["kind"] for s in self.S])
         self.fields = {}
-        for k in (0, 8):
+        for k in (0, 1, 8):
             z = np.load(os.path.join(run, f"impulse_{k}.npz"))
             self.fields[k] = (z["plan"].astype(np.float32), z["section"].astype(np.float32),
                               z["am_plan"] > 0.5, z["am_section"] > 0.5, float(z["slice_dt"]))
         self.web = os.path.join(ROOT, "web3", "data")
+        from PIL import Image
+        self.photo = np.asarray(Image.open(os.path.join(ROOT, "data", "images", PHOTO)).convert("RGB"))
         self.fig = plt.figure(figsize=(W / 100, H / 100), dpi=100)
-        self.audio = np.zeros(int(110 * FS))
+        self.audio = np.zeros(int(180 * FS))
         self.segments = []
 
     # ---------------- audio ----------------
@@ -152,6 +156,69 @@ class Film:
         self.fig.text(0.5, 0.17, "Beethoven-style Allegretto sketch & a solo-violin line in D minor (original, synthesised)",
                       ha="center", fontsize=11, color=DIM, alpha=0.8 * a)
 
+    def s_hall(self, t, d):
+        a = min(1, t / 1.0) * min(1, (d - t) / 0.6)
+        h, w, _ = self.photo.shape
+        z = 1.0 + 0.08 * t / d                                  # slow push-in
+        cw, ch = w / z, h / z
+        x0, y0 = (w - cw) / 2, (h - ch) * 0.35
+        ax = self.fig.add_axes([0, 0, 1, 1])
+        ax.imshow(self.photo, extent=[0, w, h, 0], alpha=a)
+        ax.set_xlim(x0, x0 + cw), ax.set_ylim(y0 + cw * 720 / 1280, y0)
+        ax.axis("off")
+        sh = self.fig.add_axes([0, 0, 1, 0.30])
+        g = np.zeros((64, 1, 4))
+        g[..., :3] = [18 / 255, 10 / 255, 12 / 255]
+        g[:, 0, 3] = np.linspace(0.0, 0.92, 64) * a          # transparent at the top, dark at the bottom
+        sh.imshow(g, aspect="auto", extent=[0, 1, 0, 1], origin="upper")
+        sh.set_xlim(0, 1), sh.set_ylim(0, 1)
+        sh.axis("off")
+        self.fig.text(0.05, 0.17, "The real hall", fontsize=34, color=INK, alpha=a, **SERIF)
+        self.fig.text(0.05, 0.10, "Concertgebouw, Amsterdam · Grote Zaal, opened 1888 · a shoebox famous for its sound",
+                      fontsize=15, color=GILT, alpha=a)
+        self.fig.text(0.05, 0.045, PHOTO_CREDIT, fontsize=10, color=DIM, alpha=a)
+
+    def s_model(self, t, d):
+        self.title("The model", 0.91, 28)
+        b = [("Hall", "44 × 28 × 17 m shoebox with stage, organ, raked benches, side and rear balconies"),
+             ("Grid", "6.25 cm cells, 85.8 million of them · sound simulated up to 686 Hz"),
+             ("Sources", "9 runs: the solo violin and 8 orchestral groups in their stage places"),
+             ("Listeners", "all 1,954 ticketed seats from the orchestra's seat plan, ears 1.15 m above each seat"),
+             ("Absorption", "walls and ceiling ξ = 0.007 (α ≈ 0.05) · seated audience ξ = 0.3 (α ≈ 0.84)"),
+             ("Calibration", "reverberation fitted to the hall's published 2.2 s (125 and 250 Hz octaves)"),
+             ("Compute", "25,347 time steps (2.4 s of sound) per run · about 14 minutes each on one Colab T4"),
+             ("Per seat", "strength, clarity, envelopment, decay, colouration, section balance, soloist carry")]
+        for i, (k, v) in enumerate(b):
+            ai = np.clip((t - 0.4 - 0.55 * i) / 0.5, 0, 1) * min(1, (d - t) / 0.5)
+            y = 0.79 - 0.085 * i
+            self.fig.text(0.08, y, "•", fontsize=20, color=GILT, alpha=ai, va="center")
+            self.fig.text(0.105, y, k, fontsize=16, color=GILT, alpha=ai, va="center", **SERIF)
+            self.fig.text(0.255, y, v, fontsize=15, color=INK, alpha=ai, va="center")
+        self.corner("v3.2 · surface-impedance boundaries")
+
+    def wave_panel(self, ax, k, t, q):
+        """Looping ear-height wavefront of source k, with the listener's section and seat marked."""
+        plan, _, mp, _, sdt = self.fields[k]
+        loop = 4.0
+        i_f = 2.0 + (len(plan) - 3.0) * ((t % loop) / loop)       # skip the empty first frames
+        ax.imshow(self.field(plan, mp, i_f), extent=[0, hall3.LY, hall3.LX, 0], interpolation="bilinear")
+        sec = np.array([s_["name"] == self.S[q]["name"] for s_ in self.S])
+        ax.scatter(self.Y[~sec], self.X[~sec], s=1.0, c="#f1e9e4", alpha=0.25, lw=0)
+        ax.scatter(self.Y[sec], self.X[sec], s=5, c="#fff1a8", alpha=0.9, lw=0)
+        for (x, y, _) in hall3.ORCH[k]:
+            ax.scatter([y], [x], s=40, c=GILT, edgecolors=BG, lw=1)
+        r = 1.2 + 0.5 * np.sin(2 * np.pi * 1.2 * t)
+        ax.scatter([self.Y[q]], [self.X[q]], s=60, c=GILT, edgecolors=BG, lw=1, zorder=5)
+        ax.add_patch(plt.Circle((self.Y[q], self.X[q]), r, fill=False, ec=GILT, lw=1.8, zorder=5))
+        ax.plot([0, hall3.LY], [hall3.STAGE_FRONT] * 2, color=GILT, lw=0.8, ls=(0, (4, 3)))
+        ax.set_xlim(0, hall3.LY), ax.set_ylim(hall3.LX, 0), ax.axis("off")
+        ms_t = i_f * sdt * 1000
+        ax.text(0.98, 0.015, f"{ms_t:3.0f} ms", transform=ax.transAxes, ha="right", va="bottom", fontsize=12,
+                color=GILT, family="DejaVu Sans Mono")
+        src = {0: "solo violin", 1: "first violins", 8: "timpani"}[k]
+        ax.text(0.5, -0.015, f"simulated wavefront from the {src}, ear height, slowed ~12x", transform=ax.transAxes,
+                ha="center", va="top", fontsize=9, color=DIM)
+
     def s_physics(self, t, d):
         a = min(1, t / 0.6) * min(1, (d - t) / 0.5)
         self.title("The physics, written once", 0.86, 28)
@@ -220,12 +287,16 @@ class Film:
             s_.set_visible(False)
 
     def s_listen(self, t, d, q, piece, clip):
-        self.title("Listen from the seats", 0.93, 24)
-        ax = self.fig.add_axes([0.03, 0.04, 0.38, 0.82])
         if q is None:
+            self.title("Listen from the seats", 0.93, 24)
+            ax = self.fig.add_axes([0.03, 0.04, 0.38, 0.82])
             self.seat_map(ax, None, alpha=0.35)
         else:
-            self.seat_map(ax, "score", highlight=q, alpha=0.35, t=t)
+            self.fig.text(0.22, 0.93, self.S[q]["name"].upper(), ha="center", va="center", fontsize=26, color=GILT, **SERIF)
+            self.fig.text(0.22, 0.875, "section of the hall, highlighted", ha="center", fontsize=10, color=DIM)
+            self.fig.text(0.72, 0.93, "Listen from this seat", ha="center", va="center", fontsize=22, color=INK, **SERIF)
+            ax = self.fig.add_axes([0.06, 0.06, 0.32, 0.78])
+            self.wave_panel(ax, 0 if piece == "sibelius" else 1, t, q)
         x0 = 0.47
         if q is None:
             self.fig.text(x0, 0.78, "No hall at all", fontsize=26, color=INK, **SERIF)
@@ -302,8 +373,14 @@ class Film:
             return T - d
 
         t = add(6.5, self.s_title)
-        add(7.0, self.s_physics)
+        add(7.0, self.s_hall)
         self.put(0.3, fade(to_fs(read_wav(os.path.join(self.web, "audio", "dry_sibelius.wav"))[1][:, 0], FS)[: int(13.0 * FS)], 1.5, 2.5), 0.55)
+        t = add(9.5, self.s_model)
+        bed = self.clip("sibelius_seat1062.wav", 0.0, 13.0)
+        self.put(t + 0.2, fade(bed, 1.5, 3.0), 0.3 / np.abs(bed).max())
+        t = add(7.0, self.s_physics)
+        bed2 = self.clip("sibelius_seat497.wav", 4.0, 7.5)
+        self.put(t - 0.8, fade(bed2, 1.5, 2.0), 0.3 / np.abs(bed2).max())
         t = add(11.0, self.s_waves, 0, "solo violin")
         for dt_ in (0.4, 3.0, 5.6, 8.2):
             self.put(t + dt_, fade(self.rir(best, 0)[: int(2.6 * FS)], 0.005, 0.6), 0.9)
@@ -341,7 +418,7 @@ class Film:
         import imageio_ffmpeg
         ff = imageio_ffmpeg.get_ffmpeg_exe()
         cmd = [ff, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-               "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "medium",
+               "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22", "-preset", "medium",
                "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out]
         pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         nfr = int(self.total * FPS)
