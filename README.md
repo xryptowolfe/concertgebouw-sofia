@@ -5,11 +5,54 @@ A Sofia-style pipeline, after Fermioniq's
 It runs **SymPy PDE → generated NVIDIA Warp kernels → verification gates → adjoint design → music you can hear**.
 The subject is low-frequency sound in a plan model of the Grote Zaal of Amsterdam's Royal Concertgebouw.
 
+**Headline study: _Hunting the best ticket via Physics_** — every one of the 1,954 real seats for Mäkelä / Batiashvili (27–28 Jan 2027), simulated in 3-D on a GPU, with real prices; [tickets](https://tix.concertgebouworkest.nl/en/buyingflow/tickets/51859/111543/).
+
 The v1/v2 results page is `web/index.html` (serve with `python -m http.server -d web`); the v3 ticket study is `web3/index.html`.
 
-## v3: Hunting the best ticket (3-D, every real seat)
+## v3.1: corrected after review (current result)
 
-> **Status (9 Dec 2026):** v3.1 is re-running on the GPU after an external review found four problems in v3 (lateral-fraction sampling, a bass source on the podium bench, missing per-seat decay curves, rounding). The fixes are in the code; the tables below are still the v3 numbers and will be replaced when the run finishes. See `milestone/MILESTONE_v3.md`.
+An outside review of the published v3 page reported four faults. All four were confirmed in the data,
+fixed, and the whole GPU survey was rerun at 6.25 cm (Colab T4, 9 groups × about 14 min) plus a 12.5 cm
+convergence run. `milestone/MILESTONE_v3.md` has the full account.
+
+| Fault | Cause | Fix |
+|---|---|---|
+| LF above 1 (69 seats); podium LF jumping 0.03 ↔ 1.8 between neighbours | Overlapping seat patches let a neighbour's higher floor lift the σ = 2700 layer over an ear on the sloped benches; the orchestra damping box also covered the benches; "lateral" was the hall's Y axis for every seat | Lowest floor wins; orchestra layer kept off the benches; vx, vy, vz recorded and LF taken along each listener's left–right axis (perpendicular to the line to the conductor). Now max LF 0.99, no damped ear cell at 6.25 cm |
+| "Seat to avoid" was a source collision (G +22 dB) | A double-bass point sat on the Podium R bench, 0.35 m from an ear | Basses moved onto the orchestra floor, ≥ 3.9 m from any seat |
+| Decay panel drew only the hall median | Only the median was exported | Per-seat Schroeder curves for all explorer seats |
+| Gate values shown as 0.0e+0 | Site JSON rounded to 4 decimals | 4 significant figures |
+
+**Reverberation, corrected.** The v3 calibration fitted T20 on 1.6 s records; the same fit on the 2.4 s records
+gives 2.67 s (125/250 Hz octaves). The model hall therefore rings about 20 % longer than the real 2.2 s, not
+"about 1 % long" as v3 said: seat medians in the 125–500 Hz octaves are T20 2.66 s / EDT 1.47 s (Beethoven) and
+2.57 s / 1.57 s (Sibelius). The absorption had already saturated, so wall and ceiling absorption is the fix for
+a next version.
+
+**Grid convergence** (`scripts/convergence3d.py`, 12.5 cm vs 6.25 cm cut to the same 343 Hz band): per-seat rank
+correlation 0.95 (G), 0.97 (C80), 0.92 (LF), 0.81 (MIX), 0.98 (EDT, T20); combined score 0.81; 55 % of the
+top-decile seats in common. Zone-level verdicts are robust; single-seat picks inside the top tier are not.
+
+**Result (v3.1).** The front stalls, rows 6–8, win (top 10 all Zaal front L/R at €130.90); the worst seats are
+Podium R row 6 beside the basses. Rank correlation with v3 is 0.84; price vs score is only 0.13.
+
+| Price | Best seat on sale (8 Dec 2026) | Percentile |
+|---|---|---|
+| €174.90 | Zaal front R, row 10, seat 13 | 90th |
+| €130.90 | Zaal front R, row 10, seat 4 | 99th |
+| €97.90 | Zaal front R, row 4, seat 16 | 94th |
+| €59 | Zaal rear L, row 30, seat 38 (the only one on sale) | 66th |
+| €29 | none on sale | – |
+
+The €130.90 zone beats the €174.90 zone. Row-0 side seats (€29/€59) contain a few very high scorers because
+of strong reflections off the estimated side-balcony front; they are probably restricted-view seats, which
+the score cannot see.
+
+Reproduce v3.1: as v3 below, with `OUT=results/c3d_v31_dx0.0625`, then
+`python scripts/convergence3d.py results/c3d_v31_dx0.125 results/c3d_v31_dx0.0625` and
+`python scripts/export_milestone.py results/c3d_v31_dx0.0625 milestone/v3.1`.
+
+## v3: Hunting the best ticket (3-D, every real seat) — first version, superseded by v3.1
+
 
 The subject is the real concert: Klaus Mäkelä conducts Beethoven's Seventh Symphony, and Lisa Batiashvili plays
 Sibelius' Violin Concerto, with the Royal Concertgebouw Orchestra on 27 and 28 January 2027. The page is
@@ -99,7 +142,7 @@ The run used Colab with an NVIDIA T4, through Warp 1.20, with the same generated
   (Beethoven weighting). The broadband decay is longer, about 5.7 s, because a slow tail of the lowest room modes,
   below about 45 Hz, takes over. The page therefore quotes mid-frequency values, as halls are quoted.
 
-### Result
+### Result (v3, superseded)
 
 The full GPU run ranks the front stalls (Zaal front L/R, rows 4–17) highest and the podium seats right beside the
 basses lowest. A caveat: podium seats are still flattered, because the sources radiate in all directions.

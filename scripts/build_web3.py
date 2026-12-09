@@ -2,6 +2,7 @@
 
   python scripts/build_web3.py results/c3d_dx0.0625
 """
+import glob
 import json
 import os
 import sys
@@ -87,6 +88,11 @@ def main(run):
         "gate2_fine": json.load(open(fine)) if os.path.exists(fine) else None,
         "manifest": json.load(open(man)) if os.path.exists(man) else None,
     }
+    conv = sorted(glob.glob(os.path.join(os.path.dirname(os.path.normpath(run)), f"convergence_*_vs_{os.path.basename(os.path.normpath(run))}.json")))
+    if conv:                                       # grid-convergence check: summary numbers only
+        cj = json.load(open(conv[-1]))
+        site["convergence"] = {"coarse": cj["coarse"], "fine": cj["fine"],
+                               **{k.split(" (")[0]: {kk: vv for kk, vv in r.items()} for k, r in cj.items() if k not in ("coarse", "fine")}}
     if site["gate2_fine"]:
         site["gate2_fine"] = {k: vv for k, vv in site["gate2_fine"].items() if k not in ("spectrum", "peaks")}
     cals = [f for f in os.listdir(run) if f.startswith("calibrate_") and f.endswith(".json")]

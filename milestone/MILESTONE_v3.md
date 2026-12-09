@@ -6,7 +6,7 @@ Concert: Klaus Mäkelä conducts Beethoven's Symphony No. 7, and Lisa Batiashvil
 Royal Concertgebouw Orchestra, 27 and 28 January 2027.
 Tickets: https://tix.concertgebouworkest.nl/en/buyingflow/tickets/51859/111543/
 
-Status: frozen on @@DATE@@.
+Status: frozen on 9 Dec 2026.
 
 ## What was done
 
@@ -38,7 +38,48 @@ fixed.
 | 4b | 0.0e+0 in the gate table | Confirmed | The site builder rounded to 4 decimal places | 4 significant figures (5.8e-14, 8.8e-6, 2.2e-15) |
 | 4c | Wavefront player re-reads mask pixels every frame; the plan's step at the stage front looks like an artefact | Confirmed | — | Mask pixels are cached once; a labelled stage-front line is drawn |
 
-@@RESULTS@@
+## Results (v3.1, 6.25 cm, final)
+
+| Price | Best seat on sale (8 Dec 2026) | Percentile | Best seat in the zone (any status) |
+|---|---|---|---|
+| €174.90 | Zaal front R, row 10, seat 13 | 90th | Zaal front L, row 13, seat 29 (97th) |
+| €130.90 | Zaal front R, row 10, seat 4 | 99th | Zaal front L, row 7, seat 21 (100th, best in the house) |
+| €97.90 | Zaal front R, row 4, seat 16 | 94th | Zaal front L, row 4, seat 40 (99th) |
+| €59 | Zaal rear L, row 30, seat 38 (only seat on sale) | 66th | Zaal front L, row 0, seat 115 (99th) |
+| €29 | none on sale | – | Zaal front L, row 0, seat 107 (96th) |
+
+- **Top seats.** All of the top 10 are front stalls (Zaal front L/R, rows 6–8) at €130.90.
+- **Seat to avoid.** Podium R, row 6, seat 10: the double basses dominate, at G +5.7 dB. With the basses moved,
+  this is now a genuine verdict and not a source collision.
+- **Price buys little sound.** Price and score have a rank correlation of only 0.13. The €130.90 zone has the
+  best median score; the €174.90 zone does not.
+- **What v3.1 changed.** The score's rank correlation with v3 is 0.84. LF now stays within 0.09–0.99; v3
+  reached 1.78.
+- **Reverberation.** Median T20 / EDT, 125–500 Hz: 2.66 / 1.47 s for Beethoven and 2.57 / 1.57 s for Sibelius.
+  The real hall is 2.2 s, so the model rings about 20 % too long.
+- **Row 0.** The row-0 side seats include a few very high scorers, caused by strong reflections off the
+  estimated side-balcony front. They are probably restricted-view seats.
+
+### Grid convergence (12.5 cm vs 6.25 cm, compared in the same 343 Hz band)
+
+| Metric | G | C80 | LF | MIX | colouration | EDT | T20 | score |
+|---|---|---|---|---|---|---|---|---|
+| Rank correlation (Beethoven) | 0.95 | 0.97 | 0.92 | 0.81 | 0.89 | 0.98 | 0.98 | 0.74 |
+
+- The combined score over both programmes agrees at 0.81.
+- Overlap between the two grids: 55 % of the top 10 % of seats and 68 % of the bottom 10 %.
+- **Converged:** the €130.90 best-on-sale seat (100th → 99th percentile) and the €174.90 seat (94th on both).
+- **Not converged:** the €97.90 seat (74th → 95th) and the €59 seat (27th → 67th).
+- **Conclusion:** zone verdicts are robust; exact seat picks inside the top tier are not grid-converged.
+
+### Compute
+
+| | |
+|---|---|
+| 6.25 cm run | 85.8 M cells, 25,347 steps per group, about 14.2 min per group on a T4, 131 min in all |
+| 12.5 cm run | 12,673 steps, about 50 s per group |
+| Sources | 9 groups, one impulse response each, recorded at 1,954 seats (p, vx, vy, vz) |
+
 
 ## Limits
 

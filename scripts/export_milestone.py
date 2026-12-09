@@ -79,11 +79,14 @@ def main(run, dest):
                         lab(ba), round(float(pct[ba]), 1) if ba is not None else "", round(b["median_score"], 3)])
     rd = os.path.join(dest, "results")
     os.makedirs(rd)
-    for f in ["verdict.json", "manifest.json", "pipeline_5to8.log"] + [os.path.basename(x) for x in glob.glob(os.path.join(run, "calibrate_*.json"))]:
+    for f in ["verdict.json", "manifest.json", "pipeline.log", "pipeline_5to8.log"] + [os.path.basename(x) for x in glob.glob(os.path.join(run, "calibrate_*.json"))]:
         if os.path.exists(os.path.join(run, f)):
             shutil.copy2(os.path.join(run, f), rd)
     for f in glob.glob(os.path.join(os.path.dirname(run), "convergence_*.json")):
         shutil.copy2(f, rd)
+    for f in ("gates3.json", "gate2_dx025.json"):                 # verification gates
+        if os.path.exists(os.path.join(os.path.dirname(run), f)):
+            shutil.copy2(os.path.join(os.path.dirname(run), f), rd)
     shutil.copytree(os.path.join(ROOT, "web3"), os.path.join(dest, "site"))
     cd = os.path.join(dest, "code")
     shutil.copytree(os.path.join(ROOT, "sofia_acoustics"), os.path.join(cd, "sofia_acoustics"),
