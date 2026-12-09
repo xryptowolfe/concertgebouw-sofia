@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunting the best ticket via Physics</title>
+<meta name="claude:search" content="Hunting the best ticket via Physics, inspired by Fermioniq's Sofia: a 3-D wave simulation of the Concertgebouw Main Hall at every one of its 1,954 ticketed seats for the 27/28 January 2027 concert (Klaus Mäkelä conducts Beethoven's Seventh; Lisa Batiashvili plays Sibelius' Violin Concerto). Every seat is scored for strength, clarity, envelopment, colouration, section balance and soloist balance, mapped on the real seat plan with its real price, with the best ticket per budget, a value frontier, and audio you can listen to from any featured seat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a ticket-buyer's field guide written by a physics lab: confident, numerate, honest about limits
+   IDEA the orchestra's own seat plan, every seat recoloured by what a 3-D wave simulation hears there
+   PICTURE the seat map, gilt where it sounds best, slate where it sounds worst, rings on the seats still for sale
+   COLOUR velvet red cover, white programme pages, gilt = good seats, slate blue = poor seats
+   TYPE Playfair Display titles, Source Sans 3 text
+   LAYOUT laptop: cover strip, then seat map left with the seat card right; phone: everything stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120b0d);--ink:light-dark(#1b1416,#f1e9e4);--muted:light-dark(#6b5f61,#b4a7a3);--velvet:light-dark(#6d1026,#4a0a1a);--gilt:#d6a648;--slate:light-dark(#2f5d8a,#7fb0dc);--rule:light-dark(#e6dfdc,#2e2326);--panel:light-dark(#faf6f4,#1b1215);--good:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,8.4vw,96px);font-weight:700;line-height:1.02;letter-spacing:-.01em}
+h1 .via{color:var(--gilt);font-weight:600}
+.credit{font:italic 500 17px "Source Sans 3",sans-serif;color:#e9d9c8;margin-top:10px;letter-spacing:.02em}
+.tix{display:inline-block;margin-top:14px;padding:8px 14px;border:1px solid var(--gilt);border-radius:6px;color:var(--gilt);font:600 15px "Source Sans 3",sans-serif;text-decoration:none}
+.tix:hover{background:var(--gilt);color:#1b1416}
+h2{font-size:clamp(26px,3vw,34px);font-weight:700;margin-bottom:10px}
+h3{font-size:19px;font-weight:700;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:inherit}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.cover{background:var(--velvet);color:#f7efe6}
+.cover p{color:#ead9cf}
+.kicker{font:600 14px "Source Sans 3",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gilt);margin-bottom:8px}
+.event{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 4px;font-size:16px;color:#f1e4da}
+.event b{font-weight:600}
+.lede{font-size:18px;max-width:84ch;margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px 28px;margin:18px 0 4px}
+.figs div{display:flex;flex-direction:column}
+.figs b{font:700 clamp(24px,3vw,31px)/1.05 "Playfair Display",serif;color:var(--gilt);white-space:nowrap}
+.figs span{font-size:14px;color:#ead9cf}
+.mapband{background:var(--velvet);padding:0 max(5vw,16px) clamp(18px,3vw,36px)}
+.mapgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr);gap:18px;align-items:start}
+.hallbox{background:#0d0709;border-radius:6px;padding:10px;box-shadow:0 0 0 1px #8d5a3b inset;position:relative}
+canvas{display:block;width:100%}
+#map{cursor:crosshair;touch-action:manipulation}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:15px}
+.hallbox .ctrl,.seatcard{color:#f1e4da}
+button,.seg label{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid #8d5a3b;background:#1c1013;color:#f7efe6;cursor:pointer}
+.light button,.light .seg label{background:var(--bg);color:var(--ink);border-color:var(--rule)}
+button:focus-visible,.seg input:focus-visible+label,input[type=range]:focus-visible,select:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
+button.on,.seg input:checked+label{background:var(--gilt)!important;color:#1b1416!important;border-color:var(--gilt)!important}
+button:disabled{opacity:.45;cursor:default}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:inline-flex;align-items:center}
+.lbl{font-size:13px;color:#cdb9ad;text-transform:uppercase;letter-spacing:.06em;margin:8px 0 2px}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:#d8c6bb;margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:140px;height:10px;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:#1c1013;color:#f7efe6;border:1px solid #8d5a3b;border-radius:6px;padding:6px 9px;font-size:13.5px;line-height:1.35;display:none;z-index:3;max-width:240px}
+.seatcard{background:#1b0f12;border:1px solid #8d5a3b;border-radius:8px;padding:16px;position:sticky;top:14px}
+.seatcard h3{color:#f7efe6}
+.seatcard .sub{color:#d8c6bb;font-size:15px;margin-bottom:8px}
+.price{font:700 28px "Playfair Display",serif;color:var(--gilt)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.tag.on{background:#1f7a4d;color:#fff}.tag.off{background:#4a3a3d;color:#ddd}
+.mt{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+.mt td{padding:5px 4px;border-bottom:1px solid #3a2a2e}
+.mt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;background:#3a2a2e;border-radius:3px;position:relative;width:90px;display:inline-block;vertical-align:middle}
+.bar i{position:absolute;top:-2px;width:3px;height:10px;background:var(--gilt);border-radius:1px}
+.note{font-size:14px;color:var(--muted)}
+.seatcard .note{color:#cdb9ad}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:14px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.card .price{font-size:24px}
+.card .where{font-weight:600}
+.card .why{font-size:14px;color:var(--muted)}
+.card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.card button{min-height:40px;font-size:14px;padding:0 12px}
+.card.best{border-color:var(--gilt);box-shadow:0 0 0 1px var(--gilt) inset}
+.pct{font:700 20px "Playfair Display",serif}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart text{font:12px "Source Sans 3",sans-serif;fill:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pass{color:var(--good);font-weight:600}.fail{color:var(--bad);font-weight:600}
+.scroll{overflow-x:auto}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+nav.toc a{display:inline-block;padding:12px 0;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+nav.toc a:hover{color:var(--ink)}
+.wf{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:14px;align-items:start}
+.dark{background:#0d0709;border-radius:6px;padding:8px}
+ul.limits li{margin-bottom:8px;max-width:80ch}
+.err{color:var(--bad);font-weight:600}
+@media (max-width:860px){.mapgrid,.two,.wf{grid-template-columns:1fr}.seatcard{position:static}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="cover band"><div class="wrap">
+  <div class="kicker">Sofia-style physics · Concertgebouw Main Hall · 3-D wave simulation</div>
+  <h1>Hunting the best ticket <span class="via">via Physics</span></h1>
+  <div class="credit">Inspired by Fermioniq's Sofia</div>
+  <div class="event"><span><b>Klaus Mäkelä</b> conducts Beethoven's Symphony No. 7</span><span><b>Lisa Batiashvili</b> plays Sibelius' Violin Concerto</span><span>Royal Concertgebouw Orchestra · Wed 27 &amp; Thu 28 Jan 2027, 20:15</span></div>
+  <a class="tix" href="https://tix.concertgebouworkest.nl/en/buyingflow/tickets/51859/111543/" target="_blank" rel="noopener">Buy tickets at the Royal Concertgebouw Orchestra ↗</a>
+  <p class="lede">Every one of the hall's 1,954 ticketed seats, taken from the orchestra's own seat plan with its real price, was given a simulated pair of ears. A 3-D wave solver, generated from a few lines of SymPy and run on an NVIDIA GPU, sent the soloist and each section of the orchestra into a model of the Grote Zaal and recorded what arrives at every seat. Here is where the sound is best, and where it is best for your budget.</p>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<section class="mapband" aria-label="Seat map"><div class="mapgrid">
+  <div class="hallbox">
+    <canvas id="map" width="760" height="1100" role="img" aria-label="Seat plan of the Concertgebouw Main Hall, every seat coloured by its simulated sound"></canvas>
+    <div class="tip" id="tip"></div>
+    <div class="lbl">Programme</div>
+    <div class="seg" role="radiogroup" aria-label="Programme" id="progSeg">
+      <input type="radio" name="prog" id="pr-both" value="both" checked><label for="pr-both">Whole concert</label>
+      <input type="radio" name="prog" id="pr-b" value="beethoven"><label for="pr-b">Beethoven 7</label>
+      <input type="radio" name="prog" id="pr-s" value="sibelius"><label for="pr-s">Sibelius concerto</label>
+    </div>
+    <div class="lbl">Colour seats by</div>
+    <div class="seg" role="radiogroup" aria-label="Metric" id="metSeg"></div>
+    <div class="lbl">Show</div>
+    <div class="seg" role="radiogroup" aria-label="Which seats" id="showSeg">
+      <input type="radio" name="show" id="sh-all" value="all" checked><label for="sh-all">All seats</label>
+      <input type="radio" name="show" id="sh-av" value="avail"><label for="sh-av">On sale only</label>
+    </div>
+    <div class="seg" style="margin-top:8px" id="zoneSeg" role="group" aria-label="Price zones"></div>
+    <div class="legend"><span id="lgLo">worse</span><i id="lgBar"></i><span id="lgHi">better</span><span>· ringed = on sale when the plan was read</span></div>
+  </div>
+  <aside class="seatcard" id="card" aria-live="polite"></aside>
+</div></section>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#verdict">Best ticket per budget</a><a href="#value">Value</a><a href="#listen">Listen</a><a href="#sections">By section</a><a href="#waves">Wavefronts</a><a href="#how">How it works</a><a href="#limits">Limits</a>
+</div></nav>
+
+<section class="band light" id="verdict"><div class="wrap">
+  <h2>The best ticket for every budget</h2>
+  <p>For each of the five prices on sale, the best-sounding seat <em>still available</em> when the seat plan was read (<span id="capt"></span>), with the best and worst seat in the whole hall for comparison. Each seat's score rewards envelopment (early sound from the sides), clarity near neutral, an even frequency response, an even balance between the orchestra's sections and a strength in a preferred band; for the concerto it also counts how well the solo violin carries over the orchestra.</p>
+  <div class="cards" id="cards"></div>
+  <p class="note" style="margin-top:12px">Audio: the simulated band (up to <span class="fm"></span>) plus a high band extrapolated from each seat's own top-octave decay, at one common gain, so level differences between seats are real. The music is synthesised: an original sketch in the rhythm of Beethoven's Allegretto, and an original solo line in the spirit of the concerto's opening (Sibelius' notes are in copyright in the EU until the end of 2027).</p>
+</div></section>
+
+<section class="band light" id="value" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>What does paying more buy?</h2>
+    <p id="valueText"></p>
+    <div class="chart panel" style="height:360px"><svg id="valChart" role="img" aria-label="Seat score against ticket price"></svg></div>
+    <p class="note">Each dot is a seat (jittered within its price); ringed dots were on sale. The gilt line is the value frontier: seats that no cheaper seat beats.</p>
+  </div>
+  <div>
+    <h3>The value frontier, seats on sale</h3>
+    <div class="scroll"><table id="frontTab"></table></div>
+    <h3 style="margin-top:18px">Score by price</h3>
+    <div class="scroll"><table id="zoneTab"></table></div>
+  </div>
+</div></section>
+
+<section class="band light" id="listen" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Listen from a seat</h2>
+    <p>Pick a seat and play the programme as the simulation hears it there. Your browser convolves the nine dry instrument stems with that seat's nine simulated impulse responses, one per orchestral group. This is the simulated band only (up to <span class="fm"></span>), so it sounds darker than the hall; the cards above add the extrapolated highs.</p>
+    <div class="ctrl" style="color:var(--ink)">
+      <select id="exSel" aria-label="Seat to listen from" style="font:600 15px 'Source Sans 3';min-height:44px;border-radius:22px;padding:0 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);max-width:100%"></select>
+      <div class="seg" role="radiogroup" aria-label="Piece" id="exProg">
+        <input type="radio" name="exp" id="ex-b" value="beethoven" checked><label for="ex-b">Beethoven</label>
+        <input type="radio" name="exp" id="ex-s" value="sibelius"><label for="ex-s">Sibelius</label>
+      </div>
+      <button id="exPlay">Play this seat</button><button id="exDry">Dry (no hall)</button>
+    </div>
+    <p class="note" id="exStatus"></p>
+  </div>
+  <div class="panel">
+    <h3>Energy decay at this seat</h3>
+    <div class="chart" style="height:180px"><svg id="edc" role="img" aria-label="Energy decay"></svg></div>
+    <p class="note">Programme-weighted Schroeder decay in the 125–500 Hz octaves: the solid line is the selected seat, the dashed line the hall median.</p>
+  </div>
+</div></section>
+
+<section class="band light" id="sections" style="padding-top:0"><div class="wrap">
+  <h2>Section by section</h2>
+  <p id="secText"></p>
+  <div class="scroll"><table id="secTab"></table></div>
+</div></section>
+
+<section class="band light" id="waves" style="padding-top:0"><div class="wrap">
+  <h2>The first third of a second, in 3-D</h2>
+  <p>A short click from one source, at ear height over the whole floor (left, stage at the top) and in a long section through the hall (right, stage on the left, ceiling at the top). Watch the balconies and the ceiling throw the sound back.</p>
+  <div class="ctrl" style="color:var(--ink)">
+    <div class="seg" role="radiogroup" aria-label="Source" id="wfSrc"></div>
+    <button id="wfPlay">Play</button><input type="range" id="wfT" min="0" max="1" value="0" step="1" aria-label="Time"><span class="tc" id="wfTc">0 ms</span>
+  </div>
+  <div class="wf" style="margin-top:10px">
+    <div class="dark"><canvas id="wfPlan" width="300" height="470" role="img" aria-label="Pressure at ear height"></canvas></div>
+    <div class="dark"><canvas id="wfSec" width="700" height="270" role="img" aria-label="Pressure in a long section"></canvas></div>
+  </div>
+</div></section>
+
+<section class="band light" id="how" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>How it works</h2>
+    <p><b>Physics as SymPy.</b> Linear acoustics in pressure–velocity form, dp/dt = −ρc² ∇·v, dv/dt = −∇p/ρ − σv, with its energy identity checked symbolically. The staggered-grid stencils, the semi-implicit treatment of the absorption σ and the source coefficient are all derived from those equations and printed as NVIDIA Warp kernels.</p>
+    <p><b>The hall.</b> 44 × 28 × 17 m (published), seat positions from the orchestra's seat plan, stage, risers, podium benches, side and rear balconies and the organ case (heights estimated). Occupied seats are an absorbing layer, tuned against the hall's published occupied reverberation time of 2.2 s. Four trial strengths gave a decay (T20, 125 and 250 Hz octaves) of 2.68 s, 2.40 s and 2.23 s at σ = 300, 900 and 2,700 s⁻¹; the decay levels off there, so the strongest trial, 2.23 s, about 1 % long, was used.</p>
+    <p><b>The orchestra.</b> Nine sources: the soloist and eight groups in standard (American) seating, each an omnidirectional cloud of players. One impulse response per group at every seat; any music is then a sum of convolutions.</p>
+    <div id="runFacts"></div>
+  </div>
+  <div>
+    <h3>Verification gates</h3>
+    <div class="scroll"><table id="gateTab"></table></div>
+    <p class="note" id="gateNote"></p>
+  </div>
+</div></section>
+
+<section class="band light" id="limits" style="padding-top:0"><div class="wrap">
+  <h2>What this is not</h2>
+  <ul class="limits" id="limitsList"></ul>
+</div></section>
+<footer class="band" style="padding-block:22px"><div class="wrap note">Independent study in the style of Fermioniq's Sofia workflow (symbolic PDE → generated GPU kernels → automated verification). Seat plan and prices read from the <a href="https://tix.concertgebouworkest.nl/en/buyingflow/tickets/51859/111543/" target="_blank" rel="noopener">public ticket page of the Royal Concertgebouw Orchestra</a>; not affiliated with the orchestra, the Concertgebouw or Fermioniq. Not a recommendation to buy; prices and availability change.</div></footer>
+
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S;
+try{S=await (await fetch('data/site.json')).json()}catch(e){$('figs').innerHTML='<p class="err">Could not load results: '+esc(e)+'</p>';return}
+const V=S.verdict,seats=V.seats,N=seats.length,P=V.programmes;
+const ord=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th')),f1=v=>v==null||!isFinite(v)?'–':(+v).toFixed(1),f2=v=>v==null||!isFinite(v)?'–':(+v).toFixed(2),eur=v=>'€ '+(+v).toFixed(2).replace('.',',');
+const fmTxt=`${Math.round(V.fmax)} Hz`;document.querySelectorAll('.fm').forEach(e=>e.textContent=fmTxt);
+const pct=(arr,v)=>{let c=0,n=0;for(const a of arr){if(a==null||!isFinite(a))continue;n++;if(a<=v)c++}return n?100*c/n:0};
+const rank=arr=>{const idx=arr.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]);const r=new Array(arr.length);idx.forEach(([v,i],k)=>r[i]=k/(arr.length-1));return r};
+const seatName=s=>`${s.name}, row ${s.row}, seat ${s.seat}`;
+const capt=S.capture||'seat plan for Thu 28 Jan, read 8 Dec 2026';$('capt').textContent=capt;
+// ---------------------------------------------------------------- metrics per programme
+const progs={both:{label:'Whole concert'},beethoven:{label:'Beethoven 7'},sibelius:{label:'Sibelius concerto'}};
+const MET={score:{label:'Verdict',d:'Combined seat score',good:'hi'},G:{label:'Strength',d:'G, dB re hall median',good:'hi'},C80:{label:'Clarity',d:'C80 (dB); near 0 is best',good:'mid'},LF:{label:'Envelopment',d:'early lateral fraction LF',good:'hi'},BAL:{label:'Soloist balance',d:'violin vs orchestra, dB re median',good:'hi',only:'sibelius'},rough:{label:'Colouration',d:'1/3-octave unevenness (dB)',good:'lo'},MIX:{label:'Section balance',d:'spread of the orchestra sections, dB; low is even',good:'lo'}};
+const metric=(prog,m)=>{if(m==='score')return prog==='both'?V.score:P[prog].score;
+  if(prog==='both'){if(m==='BAL')return P.sibelius.BAL;return P.beethoven[m].map((v,i)=>(v+P.sibelius[m][i])/2)}
+  return P[prog][m]||null};
+let prog='both',met='score',show='all',zones=new Set(Object.keys(V.zones));
+function metSeg(){const opts=Object.entries(MET).filter(([k,o])=>!(o.only&&prog==='beethoven'));if(!opts.find(([k])=>k===met))met='score';
+  $('metSeg').innerHTML=opts.map(([k,o])=>`<input type="radio" name="met" id="m-${k}" value="${k}" ${k===met?'checked':''}><label for="m-${k}" title="${esc(o.d)}">${esc(o.label)}</label>`).join('')}
+$('zoneSeg').innerHTML=Object.entries(V.zones).sort((a,b)=>b[1].price-a[1].price).map(([z,o])=>`<button class="on" data-z="${z}" aria-pressed="true">${eur(o.price)}</button>`).join('');
+// ---------------------------------------------------------------- figures
+const sc=V.score,top=V.top10[0],bot=V.bottom10[0];
+const front=V.frontier_available||[];const cheapGood=front.length?front[0]:null;
+const zl=Object.values(V.zones);
+$('figs').innerHTML=[[N.toLocaleString('en'),'ticketed seats simulated'],[(seats.filter(s=>s.available).length).toLocaleString('en'),'on sale when the plan was read'],[(V.cells/1e6<10?(V.cells/1e6).toFixed(1):(V.cells/1e6).toFixed(0))+' M','cells in the 3-D model'],[fmTxt,'highest simulated frequency'],[`${f2(P.beethoven.EDT_median)} s`,'median early decay, 125–500 Hz (Beethoven)'],[`€${Math.round(Math.min(...zl.map(z=>z.price)))}–${Math.round(Math.max(...zl.map(z=>z.price)))}`,'ticket prices, five zones']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+// ---------------------------------------------------------------- map
+const cv=$('map'),ctx=cv.getContext('2d'),G=S.geometry.svg;
+const xs=seats.map(s=>s.x),ys=seats.map(s=>s.y);
+const bx0=G.x0-10,bx1=G.x0+G.w+10,by0=G.y0-10,by1=G.y0+G.l+10;
+let scale,ox,oy,dpr=1;
+function size(){dpr=Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth||600;const h=w*(by1-by0)/(bx1-bx0);cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';scale=cv.width/(bx1-bx0);ox=-bx0*scale;oy=-by0*scale}
+const toPx=(x,y)=>[ox+x*scale,oy+y*scale];
+function colour(t){ // t in [0,1]: slate -> pale -> gilt
+  const a=[47,93,138],m=[226,218,210],b=[214,166,72];const c=t<.5?a.map((v,i)=>v+(m[i]-v)*t*2):m.map((v,i)=>v+(b[i]-v)*(t-.5)*2);return `rgb(${c.map(v=>Math.round(v)).join(',')})`}
+$('lgBar').style.background='linear-gradient(90deg,'+[0,.25,.5,.75,1].map(colour).join(',')+')';
+let vals=null,ranks=null,sel=null;
+function compute(){const m=metric(prog,met);vals=m;const g=MET[met].good;let key=m.map(v=>v==null||!isFinite(v)?NaN:v);if(g==='lo')key=key.map(v=>-v);if(g==='mid')key=key.map(v=>-Math.abs(v));ranks=rank(key.map(v=>isNaN(v)?-1e9:v));
+  $('lgLo').textContent=g==='mid'?'far from neutral':'worse';$('lgHi').textContent=g==='mid'?'neutral':'better'}
+function draw(){size();ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='#0d0709';ctx.fillRect(0,0,cv.width,cv.height);
+  // hall outline + stage + organ
+  ctx.strokeStyle='#8d5a3b';ctx.lineWidth=1.5*dpr;ctx.beginPath();const [a0,b0]=toPx(G.x0,G.y0),[a1,b1]=toPx(G.x0+G.w,G.y0+G.l);ctx.roundRect(a0,b0,a1-a0,b1-b0,40*dpr);ctx.stroke();
+  const sf=S.geometry.stage_front/S.geometry.L*G.l+G.y0;const [,sy]=toPx(0,sf);ctx.fillStyle='rgba(214,166,72,.10)';ctx.fillRect(a0,b0,a1-a0,sy-b0);
+  ctx.fillStyle='#d8c6bb';ctx.font=`${12*dpr}px Source Sans 3`;ctx.textAlign='center';ctx.fillText('STAGE',(a0+a1)/2,sy-8*dpr);
+  // orchestra
+  const gx=S.geometry;Object.entries(gx.orch).forEach(([k,pts])=>pts.forEach(p=>{const X=G.x0+p[1]/gx.W*G.w,Y=G.y0+p[0]/gx.L*G.l;const [u,v]=toPx(X,Y);ctx.fillStyle=k==='0'?'#ffd27a':'#a8746a';ctx.beginPath();ctx.arc(u,v,(k==='0'?6:4)*dpr,0,7);ctx.fill()}));
+  const r=Math.max(2.4,6.2*scale/dpr)*dpr;
+  for(let i=0;i<N;i++){const s=seats[i];if(!zones.has(String(s.zone)))continue;if(show==='avail'&&!s.available)continue;const [u,v]=toPx(s.x,s.y);ctx.fillStyle=colour(ranks[i]);ctx.globalAlpha=(show==='all'&&!s.available)?0.82:1;ctx.beginPath();ctx.arc(u,v,r,0,7);ctx.fill();if(s.available){ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.3*dpr;ctx.stroke()}}
+  ctx.globalAlpha=1;
+  const mark=(i,lab,col)=>{const [u,v]=toPx(seats[i].x,seats[i].y);ctx.strokeStyle=col;ctx.lineWidth=2.5*dpr;ctx.beginPath();ctx.arc(u,v,r*2.4,0,7);ctx.stroke();ctx.fillStyle=col;ctx.font=`600 ${12*dpr}px Source Sans 3`;ctx.textAlign='left';ctx.fillText(lab,u+r*2.8,v+4*dpr)};
+  Object.values(V.zones).forEach(z=>{if(z.best_available!=null&&zones.has(String(seats[z.best_available].zone)))mark(z.best_available,eur(z.price).replace(',00',''),'#ffd27a')});
+  if(sel!=null)mark(sel,'you','#ffffff')}
+function nearest(e){const b=cv.getBoundingClientRect();const x=(e.clientX-b.left)*dpr,y=(e.clientY-b.top)*dpr;let best=-1,bd=1e9;for(let i=0;i<N;i++){const s=seats[i];if(!zones.has(String(s.zone)))continue;if(show==='avail'&&!s.available)continue;const [u,v]=toPx(s.x,s.y);const d=(u-x)**2+(v-y)**2;if(d<bd){bd=d;best=i}}return bd<(18*dpr)**2?best:-1}
+cv.addEventListener('mousemove',e=>{const i=nearest(e);const t=$('tip');if(i<0){t.style.display='none';return}const s=seats[i];t.innerHTML=`<b>${esc(seatName(s))}</b><br>${eur(s.price)} · ${s.available?'on sale':'sold'}<br>${MET[met].label}: ${met==='score'?Math.round(100*ranks[i])+'th percentile':f2(vals[i])}`;const b=cv.getBoundingClientRect();t.style.left=Math.min(e.clientX-b.left+14,b.width-200)+'px';t.style.top=(e.clientY-b.top+14)+'px';t.style.display='block'});
+cv.addEventListener('mouseleave',()=>$('tip').style.display='none');
+cv.addEventListener('click',e=>{const i=nearest(e);if(i>=0)select(i)});
+// ---------------------------------------------------------------- seat card
+const ROWS=[['G','Strength G','dB',1,'hi'],['C80','Clarity C80','dB',1,'mid'],['LF','Envelopment LF','',2,'hi'],['BAL','Soloist balance','dB',1,'hi'],['EDT','Early decay EDT','s',2,null],['rough','Colouration','dB',1,'lo'],['MIX','Section balance','dB',1,'lo']];
+function select(i){sel=i;draw();const s=seats[i];const pr=prog==='both'?'beethoven':prog;
+  const sp=Math.round(100*rank(V.score)[i]);
+  const rows=ROWS.filter(r=>!(r[0]==='BAL'&&prog==='beethoven')).map(([k,lab,u,d,g])=>{const arr=metric(prog,k);if(!arr)return '';const v=arr[i];const p=pct(arr,v);return `<tr><td>${lab}</td><td class="n">${(+v).toFixed(d)} ${u}</td><td><span class="bar" title="${ord(Math.round(p))} percentile"><i style="left:${p*0.87}px"></i></span></td></tr>`}).join('');
+  const inEx=V.explorer.includes(i);
+  $('card').innerHTML=`<div class="lbl" style="margin-top:0">Your seat</div><h3>${esc(seatName(s))}</h3><div class="sub">${esc(s.kind||'')}${s.Z>3?` · ear ${f1(s.Z)} m above the stalls floor`:''}</div>
+   <div><span class="price">${eur(s.price)}</span><span class="tag ${s.available?'on':'off'}">${s.available?'on sale':'sold'}</span></div>
+   <p style="margin:10px 0 2px">Overall: better than <b>${sp}%</b> of seats in the hall.</p>
+   <table class="mt">${rows}</table>
+   <div class="ctrl" style="margin-top:4px"><button id="cardListen" ${inEx?'':'disabled'}>${inEx?'Listen from here':'Not in the listening set'}</button></div>
+   <p class="note" style="margin-top:8px">Bars show where this seat sits among all ${N.toLocaleString('en')} seats (${progs[prog].label}). Click any seat on the map.</p>`;
+  if(inEx)$('cardListen').onclick=()=>{$('exSel').value=String(i);$('listen').scrollIntoView({behavior:'smooth'});exUpdate()}}
+// ---------------------------------------------------------------- controls
+$('progSeg').addEventListener('change',e=>{prog=e.target.value;metSeg();compute();draw();if(sel!=null)select(sel)});
+$('metSeg').addEventListener('change',e=>{met=e.target.value;compute();draw();if(sel!=null)select(sel)});
+$('showSeg').addEventListener('change',e=>{show=e.target.value;draw()});
+$('zoneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;if(zones.has(z)&&zones.size>1){zones.delete(z);b.classList.remove('on');b.setAttribute('aria-pressed','false')}else{zones.add(z);b.classList.add('on');b.setAttribute('aria-pressed','true')}draw()});
+window.addEventListener('resize',()=>draw());
+metSeg();compute();draw();select(V.zones[Object.keys(V.zones).sort((a,b)=>V.zones[a].price-V.zones[b].price)[0]].best_available??top);
+// ---------------------------------------------------------------- verdict cards
+const R=rank(V.score);const why=i=>{const b=P.beethoven,s=P.sibelius;const bits=[];const pG=pct(b.G,b.G[i]),pL=pct(b.LF,b.LF[i]),pB=s.BAL?pct(s.BAL,s.BAL[i]):50,pr=pct(b.rough,b.rough[i]),pm=pct(b.MIX,b.MIX[i]);
+  if(pG>70)bits.push('strong sound');if(pG<30)bits.push('quiet');if(pL>70)bits.push('enveloping');if(pL<30)bits.push('little side sound');if(pB>70)bits.push('violin carries well');if(pB<30)bits.push('violin covered by the orchestra');if(pm>85)bits.unshift(b.DOM?S.geometry.groups[b.DOM[i]].toLowerCase()+' too loud':'one section too loud');if(pm<25)bits.push('even orchestra');if(pr<30)bits.push('even response');if(pr>70)bits.push('coloured');if(Math.abs(b.C80[i])<1)bits.push('balanced clarity');return bits.slice(0,3).join(', ')||'middle of the pack'};
+const cardsHTML=[];const zs=Object.values(V.zones).sort((a,b)=>a.price-b.price);
+const playBtns=i=>V.headline.includes(i)?`<div class="row"><button data-p="beethoven" data-i="${i}">▶ Beethoven</button><button data-p="sibelius" data-i="${i}">▶ Sibelius</button><button data-x="${i}">On the map</button></div>`:`<div class="row"><button data-x="${i}">On the map</button></div>`;
+zs.forEach(z=>{if(z.best_available==null)return;const i=z.best_available,s=seats[i];cardsHTML.push(`<div class="card ${i===front[front.length-1]?'best':''}"><div class="lbl" style="color:var(--muted);margin:0">Best on sale at</div><div class="price">${eur(z.price)}</div><div class="where">${esc(seatName(s))}</div><div><span class="pct">${Math.round(100*R[i])}</span><span class="note"> percentile in the hall · ${z.n_available} of ${z.n} on sale</span></div><div class="why">${esc(why(i))}</div>${playBtns(i)}</div>`)});
+[[top,'Best seat in the house'],[bot,'The seat to avoid']].forEach(([i,t])=>{const s=seats[i];cardsHTML.push(`<div class="card"><div class="lbl" style="color:var(--muted);margin:0">${t}</div><div class="price">${eur(s.price)}</div><div class="where">${esc(seatName(s))}</div><div><span class="pct">${Math.round(100*R[i])}</span><span class="note"> percentile · ${s.available?'on sale':'sold'}</span></div><div class="why">${esc(why(i))}</div>${playBtns(i)}</div>`)});
+$('cards').innerHTML=cardsHTML.join('');
+const audio={};let clip=null;
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){select(+b.dataset.x);document.querySelector('.mapband').scrollIntoView({behavior:'smooth'});return}
+  const f=`data/audio/${b.dataset.p}_seat${b.dataset.i}.wav`;const a=audio[f]||(audio[f]=new Audio(f));document.querySelectorAll('#cards button').forEach(x=>x.classList.remove('on'));if(clip&&clip!==a)clip.pause();if(clip===a&&!a.paused){a.pause();return}clip=a;a.currentTime=0;a.play().then(()=>b.classList.add('on')).catch(()=>{});a.onended=()=>b.classList.remove('on')});
+// ---------------------------------------------------------------- value chart + tables
+const price=seats.map(s=>s.price);
+function spearman(a,b){const ra=rank(a),rb=rank(b);const n=a.length;const ma=ra.reduce((x,y)=>x+y)/n,mb=rb.reduce((x,y)=>x+y)/n;let num=0,da=0,db=0;for(let i=0;i<n;i++){num+=(ra[i]-ma)*(rb[i]-mb);da+=(ra[i]-ma)**2;db+=(rb[i]-mb)**2}return num/Math.sqrt(da*db)}
+const rho=spearman(price,V.score);
+(function(){const svg=$('valChart');const W=svg.clientWidth||520,H=svg.clientHeight||330;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const m={l:46,r:12,t:12,b:34};
+  const pz=[...new Set(price)].sort((a,b)=>a-b);const xb=p=>m.l+(pz.indexOf(p)+.5)/pz.length*(W-m.l-m.r);const smin=Math.min(...V.score),smax=Math.max(...V.score);const y=v=>H-m.b-(v-smin)/(smax-smin)*(H-m.t-m.b);
+  let h='';pz.forEach(p=>{h+=`<text x="${xb(p)}" y="${H-12}" text-anchor="middle">${eur(p)}</text>`});h+=`<text x="12" y="${m.t+8}" transform="rotate(-90 12 ${m.t+8})" text-anchor="end">seat score →</text>`;
+  const bw=(W-m.l-m.r)/pz.length*.7;let rng=1;const jit=()=>{rng=(rng*16807)%2147483647;return rng/2147483647-.5};
+  seats.forEach((s,i)=>{const x=xb(s.price)+jit()*bw,yy=y(V.score[i]);h+=s.available?`<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="2.6" fill="none" stroke="var(--slate)" stroke-width="1"/>`:`<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="1.6" fill="var(--muted)" opacity=".35"/>`});
+  const fr=front.map(i=>[xb(price[i]),y(V.score[i])]);if(fr.length)h+=`<polyline points="${fr.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--gilt)" stroke-width="2.5"/>`+fr.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--gilt)"/>`).join('');
+  svg.innerHTML=h})();
+const zmed=zs.map(z=>z.median_score);
+$('valueText').innerHTML=`Not much. Across all ${N.toLocaleString('en')} seats the rank correlation between price and simulated sound is <b>${rho.toFixed(2)}</b>${Math.abs(rho)<.3?' (weak)':''}. Pricing follows sight lines, closeness to the stage and prestige as much as acoustics; the simulation only hears.`;
+$('frontTab').innerHTML='<tr><th>Price</th><th>Seat</th><th class="n">Percentile</th></tr>'+front.map(i=>`<tr><td class="n">${eur(price[i])}</td><td>${esc(seatName(seats[i]))}</td><td class="n">${Math.round(100*R[i])}</td></tr>`).join('');
+$('zoneTab').innerHTML='<tr><th>Price</th><th class="n">Seats</th><th class="n">On sale</th><th class="n">Median percentile</th><th class="n">Best</th></tr>'+zs.map(z=>{const idx=seats.map((s,i)=>i).filter(i=>seats[i].price===z.price);const pr=idx.map(i=>R[i]).sort((a,b)=>a-b);return `<tr><td class="n">${eur(z.price)}</td><td class="n">${z.n}</td><td class="n">${z.n_available}</td><td class="n">${Math.round(100*pr[pr.length>>1])}</td><td class="n">${Math.round(100*R[z.best])}</td></tr>`}).join('');
+// ---------------------------------------------------------------- sections
+const secs=Object.entries(V.sections).map(([nm,o])=>{const idx=seats.map((s,i)=>i).filter(i=>seats[i].name===nm);const pr=idx.map(i=>R[i]).sort((a,b)=>a-b);return {nm,o,idx,med:pr[pr.length>>1],p10:pr[Math.floor(pr.length*.1)],p90:pr[Math.floor(pr.length*.9)]}}).sort((a,b)=>b.med-a.med);
+$('secText').textContent=`Median seat percentile per section, with the spread from the 10th to the 90th percentile. ${secs[0].nm} comes out on top and ${secs[secs.length-1].nm} at the bottom; the spread inside every section is wide, so the row and seat matter as much as the block.`;
+$('secTab').innerHTML='<tr><th>Section</th><th class="n">Seats</th><th>Prices</th><th class="n">Median</th><th>10th – 90th percentile</th><th>Best seat</th></tr>'+secs.map(s=>`<tr><td>${esc(s.nm)}</td><td class="n">${s.idx.length}</td><td>${s.o.prices.map(eur).join(', ')}</td><td class="n">${Math.round(100*s.med)}</td><td><svg width="160" height="12" aria-hidden="true"><rect x="0" y="5" width="160" height="2" fill="var(--rule)"/><rect x="${160*s.p10}" y="2" width="${160*(s.p90-s.p10)}" height="8" rx="2" fill="var(--slate)" opacity=".55"/><rect x="${160*s.med-1.5}" y="0" width="3" height="12" fill="var(--gilt)"/></svg></td><td>row ${esc(seats[s.o.best].row)}, seat ${esc(seats[s.o.best].seat)}</td></tr>`).join('');
+// ---------------------------------------------------------------- listening explorer
+const exSeats=V.explorer.slice().sort((a,b)=>V.score[b]-V.score[a]);
+$('exSel').innerHTML=exSeats.map(i=>`<option value="${i}">${esc(seatName(seats[i]))} · ${eur(seats[i].price)} · ${ord(Math.round(100*R[i]))} pct</option>`).join('');
+let actx=null,src=null;const bufc={};
+async function buf(u){if(bufc[u])return bufc[u];actx=actx||new AudioContext();const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return bufc[u]=await actx.decodeAudioData(await r.arrayBuffer())}
+async function renderSeat(q,p){const rir=await buf(`data/rir/seat_${q}.wav`);const stems=await Promise.all([...Array(9).keys()].map(k=>buf(`data/audio/stem_${p}_${k}.wav`)));const len=Math.max(...stems.map(b=>b.length))+Math.round(2*actx.sampleRate);const oc=new OfflineAudioContext(1,len,actx.sampleRate);
+  stems.forEach((st,k)=>{const ir=oc.createBuffer(1,rir.length,rir.sampleRate);ir.copyToChannel(rir.getChannelData(k),0);const cvn=oc.createConvolver();cvn.normalize=false;cvn.buffer=ir;const s=oc.createBufferSource();s.buffer=st;s.connect(cvn);cvn.connect(oc.destination);s.start(0)});
+  const out=await oc.startRendering();return out}
+let refGain=null;
+async function exPlay(dry){const q=+$('exSel').value,p=document.querySelector('input[name=exp]:checked').value;if(src){try{src.stop()}catch(e){}src=null;if($('exPlay').classList.contains('on')||$('exDry').classList.contains('on')){$('exPlay').classList.remove('on');$('exDry').classList.remove('on');return}}
+  $('exStatus').textContent='Rendering…';try{let b;if(dry){b=await buf(`data/audio/dry_${p}.wav`)}else{b=await renderSeat(q,p);if(refGain==null){const ref=await renderSeat(top,'beethoven');let m=0;const d=ref.getChannelData(0);for(let i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));refGain=0.85/m}}
+    src=actx.createBufferSource();src.buffer=b;const g=actx.createGain();g.gain.value=dry?0.9:refGain;const lim=actx.createDynamicsCompressor();lim.threshold.value=-2;lim.ratio.value=20;src.connect(g).connect(lim).connect(actx.destination);src.start();(dry?$('exDry'):$('exPlay')).classList.add('on');
+    $('exStatus').textContent=dry?'Dry stems, no hall.':`${seatName(seats[q])}: simulated band only, one gain for every seat (referenced to the best seat).`;src.onended=()=>{$('exPlay').classList.remove('on');$('exDry').classList.remove('on')}}catch(e){$('exStatus').innerHTML='<span class="err">Audio failed: '+esc(e.message||e)+'</span>'}}
+$('exPlay').onclick=()=>exPlay(false);$('exDry').onclick=()=>exPlay(true);
+function exUpdate(){const q=+$('exSel').value;const p=document.querySelector('input[name=exp]:checked').value;drawEdc(q,p)}
+$('exSel').onchange=exUpdate;$('exProg').addEventListener('change',exUpdate);
+function drawEdc(q,p){const svg=$('edc');const W=svg.clientWidth||480,H=svg.clientHeight||170;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const med=P[p].edc_median;const tmax=med.length/100;const x=t=>36+t/tmax*(W-46),y=v=>8+(-v)/60*(H-30);
+  let h=[0,-20,-40,-60].map(v=>`<line x1="36" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="30" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0.5,1,1.5,2].filter(t=>t<tmax).map(t=>`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${t} s</text>`).join('');
+  h+=`<polyline points="${med.map((v,i)=>`${x(i/100).toFixed(1)},${y(Math.max(v,-60)).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+  const sc=(P[p].edc_seats||{})[q];if(sc)h+=`<polyline points="${sc.filter((v,i)=>i/100<tmax).map((v,i)=>`${x(i/100).toFixed(1)},${y(Math.max(v,-60)).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--slate)" stroke-width="2"/>`;
+  const edt=P[p].EDT[q],t30=P[p].T20[q];h+=`<text x="${W-12}" y="20" text-anchor="end">EDT ${f2(edt)} s · T20 ${f2(t30)} s at this seat</text>`;
+  if(!sc)h+=`<text x="${W-12}" y="36" text-anchor="end">(hall median only: no curve stored for this seat)</text>`;svg.innerHTML=h}
+exUpdate();
+// ---------------------------------------------------------------- wavefronts
+const F=S.fields;const srcKeys=Object.keys(F).filter(k=>k.startsWith('plan_')).map(k=>k.split('_')[1]);
+$('wfSrc').innerHTML=srcKeys.map((k,j)=>`<input type="radio" name="wfs" id="wf-${k}" value="${k}" ${j?'':'checked'}><label for="wf-${k}">${esc(S.geometry.groups[+k])}</label>`).join('');
+const imgs={};const loadImg=u=>imgs[u]||(imgs[u]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='data/'+u}));
+let wfK=srcKeys[0],wfI=srcKeys.length?Math.round(0.03/F['plan_'+srcKeys[0]].dt):0,wfTimer=null;
+const maskCache={};function maskData(mk,w,h){const key=mk.src+'|'+w+'x'+h;if(!maskCache[key]){const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;const tc=tmp.getContext('2d');tc.drawImage(mk,0,0,w,h);maskCache[key]=tc.getImageData(0,0,w,h).data}return maskCache[key]}
+async function wfDraw(){if(!wfK)return;const fp=F['plan_'+wfK],fs=F['sec_'+wfK];const [ip,is,mp,ms]=await Promise.all([loadImg(fp.file),loadImg(fs.file),loadImg('mask_plan.png'),loadImg('mask_sec.png')]);
+  $('wfT').max=fp.n-1;const t=Math.min(wfI,fp.n-1);$('wfT').value=t;$('wfTc').textContent=Math.round(t*fp.dt*1000)+' ms';
+  for(const [cvn,f,im,mk] of [[$('wfPlan'),fp,ip,mp],[$('wfSec'),fs,is,ms]]){const c=cvn.getContext('2d');cvn.width=f.w;cvn.height=f.h;const r=Math.floor(t/f.cols),cc=t%f.cols;c.drawImage(im,cc*f.w,r*f.h,f.w,f.h,0,0,f.w,f.h);const d=c.getImageData(0,0,f.w,f.h);
+    const md=maskData(mk,f.w,f.h);
+    for(let i=0;i<d.data.length;i+=4){const v=(d.data[i]-128)/126;let rgb;if(md[i]<128)rgb=[40,28,30];else if(v>=0)rgb=[226+(214-226)*v,218+(130-218)*v,210+(40-210)*v];else rgb=[226+(47-226)*-v,218+(93-218)*-v,210+(138-210)*-v];d.data[i]=rgb[0];d.data[i+1]=rgb[1];d.data[i+2]=rgb[2];d.data[i+3]=255}
+    c.putImageData(d,0,0);cvn.style.width='100%';
+    if(cvn.id==='wfPlan'){const yy=S.geometry.stage_front/S.geometry.L*f.h;c.save();c.setLineDash([5,4]);c.strokeStyle='rgba(214,166,72,.85)';c.lineWidth=1;c.beginPath();c.moveTo(0,yy);c.lineTo(f.w,yy);c.stroke();c.fillStyle='rgba(214,166,72,.95)';c.font='11px sans-serif';c.fillText('stage front: the slice steps down to the stalls here',4,yy-4);c.restore()}}}
+$('wfSrc').addEventListener('change',e=>{wfK=e.target.value;wfDraw()});
+$('wfT').oninput=e=>{wfI=+e.target.value;wfDraw()};
+$('wfPlay').onclick=()=>{if(wfTimer){clearInterval(wfTimer);wfTimer=null;$('wfPlay').classList.remove('on');$('wfPlay').textContent='Play';return}$('wfPlay').classList.add('on');$('wfPlay').textContent='Pause';wfTimer=setInterval(()=>{const n=F['plan_'+wfK].n;wfI=(wfI+1)%n;$('wfT').value=wfI;wfDraw()},90)};
+if(srcKeys.length)wfDraw();else $('waves').style.display='none';
+// ---------------------------------------------------------------- how / gates / limits
+const M=S.manifest||{},cal=M.calibration;
+const wall=V.wall_s.reduce((a,b)=>a+b,0);
+$('runFacts').innerHTML=`<table><tr><td>Grid</td><td class="n">${(V.dx*100).toFixed(2)} cm cells, ${(V.cells/1e6).toFixed(1)} million</td></tr><tr><td>Time steps per impulse response</td><td class="n">${V.steps.toLocaleString('en')}</td></tr><tr><td>Hardware</td><td class="n">${esc(V.device==='cpu'?'CPU (Warp)':'NVIDIA GPU (Warp, '+V.device+')')}</td></tr><tr><td>Compute for 9 impulse responses</td><td class="n">${(wall/60).toFixed(0)} min</td></tr><tr><td>Audience absorption σ</td><td class="n">${f1(V.sigma)} s⁻¹${cal&&cal.T20?` (${cal.note?'sweep levelled off, strongest trial used':'calibrated'}: T20 ${cal.T20.map(f2).join(' / ')} s at σ = ${cal.sigmas.join(' / ')})`:''}</td></tr><tr><td>Median T20 / EDT at the seats</td><td class="n">${f2(P.beethoven.T20_median)} s / ${f2(P.beethoven.EDT_median)} s</td></tr></table>`;
+const gt=S.gates;$('gateTab').innerHTML='<tr><th>Gate</th><th>Criterion</th><th>Result</th></tr>'+Object.entries(gt).map(([k,g])=>{let r='';if(k==='g1')r=`f64 ${g.leapfrog.f64.max_rel_drift.toExponential(1)}, f32 ${g.leapfrog.f32.max_rel_drift.toExponential(1)}; Euler ${g.euler.growth==null?'overflows':'×'+g.euler.growth.toExponential(1)}`;if(k==='g2')r=`${g.n_found}/${g.n_resolvable} modes found; orders ${g.observed_orders.map(o=>o.toFixed(3)).join(', ')}${g.spurious&&g.spurious.length?`; 1 peak ${(g.max_err_hz).toFixed(3)} Hz off (bin ${g.bin_hz.toFixed(3)})`:''}`;if(k==='g3')r=`relative difference ${g.rel_err.toExponential(1)}`;return `<tr><td><b>${k.toUpperCase()}</b> ${esc(g.name)}</td><td class="note">${esc(g.criterion)}</td><td><span class="${g.status==='PASS'?'pass':'fail'}">${g.status}</span><br><span class="note">${esc(r)}</span></td></tr>`}).join('');
+const g2f=S.gate2_fine;$('gateNote').innerHTML=`G2 failed on its own wording at 0.5 m: every resolvable mode was found and the order of accuracy is exactly 2, but one peak, the (5,0,0) mode at 19.4 Hz, sits 0.009 Hz outside the one-bin window because of the grid's numerical dispersion. It is reported as a failure, not re-scored.${g2f?` Rerun of the same criterion on a 0.25 m grid: <b class="${g2f.status==='PASS'?'pass':'fail'}">${g2f.status}</b> (${g2f.n_found}/${g2f.n_resolvable} modes, ${g2f.spurious.length} outside the window).`:''} An earlier draft of G2 also asked for “≥ 20 peaks below 14 Hz”, which is impossible (only 14 modes exist there); that was a test-design error and was replaced before this run.`;
+$('limitsList').innerHTML=[
+ `<b>Simulated to ${fmTxt}.</b> That covers the fundamentals of the orchestra and the solo violin's lower range, not the overtones that give brilliance. Above it, the featured clips carry an <em>extrapolated</em> high band; the seat scores use only the simulated band.`,
+ `<b>Heights are estimates.</b> The plan comes from the orchestra's seat map scaled to the published 44 × 28 m; the 17 m height is published; stage, risers, podium benches and balcony heights are estimated, not surveyed. No ceiling coffers, chandeliers, columns or seat backs.`,
+ `<b>Absorption is one number, and it saturates.</b> Occupied seats are a damping layer; walls and ceiling are perfectly rigid. Making the layer stronger stops shortening the decay at about 2.23 s (a very strong layer starts to reflect instead of absorb), so the model rings about 1 % longer than the real occupied hall. Giving walls and ceiling their own small absorption would be the better fix. Absorption also does not vary with frequency as real upholstery does.`,
+ `<b>Players are points, not instruments.</b> Every group radiates equally in all directions; real violins, horns and the solo violin are strongly directional, which matters most for podium seats behind the orchestra. Orchestral seating is assumed, not confirmed for this concert. Read the podium verdicts as an upper bound.`,
+ `<b>The score is a heuristic.</b> Each term is a rank-based normal score over all 1,954 seats. It adds envelopment, soloist balance (Sibelius) and strength, where strength is judged by its distance from a preferred band of 0 to +4 dB above the hall median, so louder is not always better. It subtracts distance from neutral clarity, colouration, and section imbalance (one section far louder than the rest, as beside the timpani). Sight lines, comfort, legroom and the joy of watching the conductor's face from the podium are not in it.`,
+ `<b>Availability is a snapshot.</b> Seats on sale were read once from the public ticket page; they change by the minute. Nothing here buys or reserves anything.`].map(t=>`<li>${t}</li>`).join('');
+})();
+</script>
+</body>
+</html>

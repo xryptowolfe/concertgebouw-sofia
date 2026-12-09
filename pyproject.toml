@@ -1,0 +1,9 @@
+[project]
+name = "sofia-acoustics"
+version = "0.1.0"
+description = "Sofia-style symbolic-to-Warp wave solver for low-frequency sound in a plan model of the Concertgebouw"
+requires-python = ">=3.10"
+dependencies = ["warp-lang>=1.5", "sympy>=1.12", "numpy", "scipy", "pillow"]
+
+[tool.setuptools]
+packages = ["sofia_acoustics"]

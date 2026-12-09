@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concertgebouw Seat Waves</title>
+<meta name="claude:search" content="A wave simulation of sound up to about 1 kHz in a plan model of Amsterdam's Concertgebouw Great Hall, with a synthesised two-choir sketch after Bach's St Matthew Passion and four pianos. Find the best and worst seats by clarity, strength, envelopment and colouration, listen to any seat through its simulated impulse response, and see slow-motion wavefronts, standing waves, acoustic maps, an adjoint absorber design and the solver's verification gates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work with a sense of occasion: a concert programme written by a lab
+   IDEA the printed programme of the Grote Zaal, its seating chart turned into a measured map of every seat
+   PICTURE the hall in plan with the simulated sound field breathing in time with the music, best and worst seats marked
+   COLOUR velvet red cover band, white pages, gilt for energy and good seats, slate blue for rarefaction and poor seats
+   TYPE Playfair Display for titles, Source Sans 3 for text
+   LAYOUT laptop: title strip over a full-width hall; then two-column sections. phone: title, hall, controls, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120b0d);--ink:light-dark(#1b1416,#f1e9e4);--muted:light-dark(#6b5f61,#b4a7a3);--velvet:light-dark(#6d1026,#4a0a1a);--gilt:#d6a648;--slate:light-dark(#2f5d8a,#7fb0dc);--rule:light-dark(#e6dfdc,#2e2326);--panel:light-dark(#faf6f4,#1b1215);--good:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);font-weight:700;margin-bottom:10px}
+h3{font-size:19px;font-weight:700;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.cover{background:var(--velvet);color:#f7efe6}
+.cover p{color:#ead9cf}
+.cover .lede{font-size:18px;max-width:82ch;margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px 28px;margin:18px 0 4px}
+.figs div{display:flex;flex-direction:column}
+.figs b{font:700 clamp(24px,3vw,31px)/1.05 "Playfair Display",serif;color:var(--gilt);white-space:nowrap}
+.figs span{font-size:14px;color:#ead9cf}
+.stage{background:var(--velvet);padding:0 max(5vw,16px) clamp(18px,3vw,36px)}
+.hallbox{max-width:1240px;margin:0 auto;background:#0d0709;border-radius:6px;padding:10px;box-shadow:0 0 0 1px #8d5a3b inset}
+canvas{display:block;width:100%}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:15px}
+.hallbox .ctrl{color:#f1e4da}
+button,.seg label{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid #8d5a3b;background:#1c1013;color:#f7efe6;cursor:pointer}
+.light button,.light .seg label{background:var(--bg);color:var(--ink);border-color:var(--rule)}
+button:focus-visible,.seg input:focus-visible+label,input[type=range]:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
+button.on,.seg input:checked+label{background:var(--gilt)!important;color:#1b1416!important;border-color:var(--gilt)!important}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:inline-flex;align-items:center}
+input[type=range]{flex:1 1 160px;accent-color:var(--gilt);min-height:44px}
+.tc{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:7ch}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.hallbox .legend{color:#d8c6bb}
+.legend i{display:inline-block;width:120px;height:10px;border-radius:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.wide{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.dark{background:#0d0709;border-radius:6px;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pass,.ok{color:var(--good);font-weight:600}.fail,.no{color:var(--bad);font-weight:600}
+.note{font-size:14px;color:var(--muted)}
+.chart{position:relative;height:220px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Source Sans 3",sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:12px;background:var(--bg)}
+.card h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.card .badge{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:700 14px "Source Sans 3",sans-serif;color:#1b1416;flex:none}
+.card p{font-size:14.5px;margin:4px 0 8px}
+.card .btns{display:flex;gap:6px;flex-wrap:wrap}
+.card button{min-height:40px;font-size:14px;padding:0 12px;background:var(--panel);color:var(--ink);border-color:var(--rule)}
+.tones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tones figure{margin:0}.tones figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.maps figure{margin:0}.maps figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.bars div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.bars i{display:block;height:18px;border-radius:3px;background:var(--velvet)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+nav.toc{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:15px;background:var(--bg)}
+nav.toc a{flex:none;text-decoration:none;color:var(--muted)}nav.toc a:hover{color:var(--ink)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px;font-size:13.5px}
+ul{padding-left:1.2em;margin:0 0 12px}li{margin:4px 0;max-width:72ch}
+#xcanvas{cursor:crosshair}
+@media(max-width:860px){.two,.wide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.legend i{width:80px}.maps{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band cover"><div class="wrap">
+  <h1>Sweet seats and dead spots in the Concertgebouw, solved as waves</h1>
+  <p class="lede">A plan model of the Grote Zaal, simulated with sound waves up to about 1 kHz. The solver is generated from eight lines of SymPy, and the range now covers the fundamentals of almost the whole piano keyboard. Two choirs after Bach and four pianos play into it. Every seat's impulse response is computed, scored and playable.</p>
+  <div class="figs" id="figs"></div>
+</div></header>
+<section class="stage" aria-label="Hall simulation">
+  <div class="hallbox">
+    <canvas id="hall" aria-label="Plan of the hall with the simulated sound level"></canvas>
+    <div class="ctrl">
+      <button id="play" aria-pressed="false">Play</button>
+      <div class="seg" role="radiogroup" aria-label="Programme">
+        <input type="radio" name="prog" id="p-bach" value="bach" checked><label for="p-bach">Bach, two choirs</label>
+        <input type="radio" name="prog" id="p-pno" value="pianos"><label for="p-pno">Four pianos</label>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="What you hear">
+        <input type="radio" name="hear" id="h-sweet" value="sweet" checked><label for="h-sweet">Best seat</label>
+        <input type="radio" name="hear" id="h-bad" value="bad"><label for="h-bad">Worst seat</label>
+        <input type="radio" name="hear" id="h-dry" value="dry"><label for="h-dry">Dry</label>
+      </div>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
+      <span class="tc" id="tc">0.00 s</span>
+    </div>
+    <div class="ctrl"><span class="legend">sound level up to 1 kHz, 60 ms windows <i style="background:linear-gradient(90deg,#120509,#5b1030,#b8324a,#e9873a,#f7d88c,#fffbe8)"></i> −35 dB to max</span><span class="legend" id="hnote"></span></div>
+  </div>
+</section>
+<nav class="toc" aria-label="Sections"><a href="#seats">Best and worst seats</a><a href="#explorer">Sit anywhere</a><a href="#maps">Acoustic maps</a><a href="#wavefronts">Wavefronts</a><a href="#pianos">Four pianos</a><a href="#design">Wall design</a><a href="#verify">Verification</a><a href="#method">Method and limits</a></nav>
+
+<section class="band" id="seats"><div class="wrap">
+  <h2>The three best and three worst seats</h2>
+  <p id="seatslede"></p>
+  <div class="wide">
+    <div class="dark"><canvas id="scorecv" aria-label="Seat score over the audience floor"></canvas>
+      <div class="ctrl"><span class="legend" style="color:#d8c6bb">seat score <i style="background:linear-gradient(90deg,#103460,#2f5d8a,#96b4d2,#f4f0ec,#e9c27a,#d6a648,#8a5a12)"></i> worse → better</span></div></div>
+    <div class="light">
+      <div class="seg" role="radiogroup" aria-label="Band" style="margin-bottom:10px">
+        <input type="radio" name="band" id="b-full" value="full" checked><label for="b-full">Full band (highs extrapolated)</label>
+        <input type="radio" name="band" id="b-wave" value="wave"><label for="b-wave">Wave-solved band only</label>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px">Full band: the wave-solved impulse response below 1.07 kHz, plus a high band extrapolated from the same seat's simulated 0.5–1 kHz energy envelope (−3 dB per octave, slightly faster decay per octave). The high band is a modelling assumption, not a solution. Same gain for every clip, so level differences are real.</p>
+</div></section>
+
+<section class="band" id="explorer" style="background:var(--panel)"><div class="wrap">
+  <h2>Sit anywhere and listen</h2>
+  <p>Click any of the 87 marked seats. Your browser convolves the dry music with that seat's simulated impulse responses, one per choir or piano, so what you hear is the wave-solved band of that exact seat. Everything is rendered at the same gain.</p>
+  <div class="wide">
+    <div>
+      <div class="dark"><canvas id="xcanvas" aria-label="Seat picker"></canvas></div>
+      <div class="ctrl light">
+        <div class="seg" role="radiogroup" aria-label="Explorer programme">
+          <input type="radio" name="xprog" id="x-bach" value="bach" checked><label for="x-bach">Bach</label>
+          <input type="radio" name="xprog" id="x-pno" value="pianos"><label for="x-pno">Pianos</label>
+        </div>
+        <button id="xplay">Play this seat</button><span class="note" id="xstat"></span>
+      </div>
+    </div>
+    <div>
+      <h3 id="xtitle">Seat</h3>
+      <div class="scroll"><table id="xtab"></table></div>
+      <p class="note">* The early decay (EDT, about 1.9 s) matches the calibrated hall. The late tail decays far more slowly, with a median T30 near 5.4 s, because a 2-D plan leaves weakly damped grazing and stage modes. Read T30 as a model artefact, not a property of the real hall.</p>
+      <div class="chart" style="height:170px;margin-top:10px"><svg id="xedc"></svg></div>
+      <div class="chart" style="height:170px"><svg id="xspec"></svg></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="maps"><div class="wrap">
+  <h2>What the hall does to every seat</h2>
+  <p>Room-acoustic parameters in the spirit of ISO 3382, computed for every 4 cm cell from energy windows that start at that cell's own direct-sound arrival. Shown at 16 cm.</p>
+  <div class="seg light" role="radiogroup" aria-label="Map programme" style="margin-bottom:12px">
+    <input type="radio" name="mprog" id="m-bach" value="bach" checked><label for="m-bach">Bach, two choirs</label>
+    <input type="radio" name="mprog" id="m-pno" value="pianos"><label for="m-pno">Four pianos</label>
+  </div>
+  <div class="maps" id="mapgrid"></div>
+</div></section>
+
+<section class="band" id="wavefronts" style="background:var(--panel)"><div class="wrap two">
+  <div>
+    <h2>The first quarter second, at 1 kHz resolution</h2>
+    <p>Both choirs sing one broadband pulse (30 Hz to 1.07 kHz) at the same instant. The fronts leave the stage, reflect from the chamfered rear corners and run down the long side walls. Behind them comes a dense, fine-grained wake of reflections: the beginning of reverberation. Red is compression, blue is rarefaction; slowed down about 60 times.</p>
+    <div class="ctrl light"><button id="iplay">Play</button><input type="range" id="iscrub" min="0" max="1000" value="300" aria-label="Wavefront time"><span class="tc" id="itc"></span></div>
+  </div>
+  <div class="dark"><canvas id="imp" aria-label="Slow-motion pressure wavefronts"></canvas></div>
+</div></section>
+
+<section class="band" id="pianos"><div class="wrap">
+  <h2>Four pianos: one held note, seven pitches</h2>
+  <p>Four grand pianos in a shallow arc, the stage layout of Simeon ten Holt's <i>Canto Ostinato</i>. That music is still under copyright, so the sources play original broken chords. Hold one note on all four and the hall settles into a standing pattern. The fringes shrink with the wavelength, from 5.2 m at C2 to 0.66 m at C5, until neighbouring seats hear different levels.</p>
+  <div class="tones" id="tones"></div>
+  <div class="two" style="margin-top:22px">
+    <div class="dark"><canvas id="pno" aria-label="Four-piano ostinato sound level"></canvas></div>
+    <div class="light"><h3>The ostinato, live</h3><p>Seven seconds of the four pianos, heard at the best seat. Each piano is a few tens of milliseconds out of phase, so the pattern shimmers as the chords shift.</p><div class="ctrl"><button id="pplay">Play with sound</button><span class="tc" id="ptc"></span></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="design" style="background:var(--panel)"><div class="wrap">
+  <h2>Where to put bass absorbers: the adjoint answer</h2>
+  <p id="designlede"></p>
+  <div class="two">
+    <div class="dark"><canvas id="panels" aria-label="Optimised panel strengths on the hall walls"></canvas><p class="note" style="color:#cdbab0;margin:8px 4px 2px">Bar depth = absorber strength on each of 30 wall panels; the dashed line is the uniform spread of the same budget.</p></div>
+    <div>
+      <h3>Spread of bass level over the seats (dB)</h3>
+      <div class="bars" id="bars"></div>
+      <h3 style="margin-top:16px">Convergence</h3>
+      <div class="chart" style="height:170px"><svg id="conv"></svg></div>
+    </div>
+  </div>
+  <p class="note" id="designnote" style="margin-top:12px"></p>
+</div></section>
+
+<section class="band" id="verify"><div class="wrap">
+  <h2>Verification gates</h2>
+  <p>Every gate states its criterion before it runs. The numbers come from the run. They are adapted from the Sofia workflow: a symbolic check, conservation, an exact solution with an order test, and an adjoint against finite differences.</p>
+  <div class="scroll"><table id="gates"></table></div>
+  <div class="two" style="margin-top:22px">
+    <div class="panel"><h3>G1: energy over 20,000 steps</h3><div class="chart" style="height:240px"><svg id="energy"></svg></div><p class="note" id="energynote"></p></div>
+    <div class="panel"><h3>G2: the box rings at its analytic modes</h3><div class="chart" style="height:240px"><svg id="spec"></svg></div><p class="note" id="specnote"></p></div>
+  </div>
+</div></section>
+
+<section class="band" id="method" style="background:var(--panel)"><div class="wrap two">
+  <div>
+    <h2>Method</h2>
+    <p>The physics is written once, in SymPy:</p>
+<pre>dp/dt = -rho c^2 div v + S(x, t)
+dv/dt = -(1/rho) grad p - sigma(x) v</pre>
+    <p>A lowering pass puts p at cell centres and velocities on faces (a Yee or C grid), centres every derivative, splits the damping term symbolically for a semi-implicit update and prints NVIDIA Warp kernels. A diagnostic kernel accumulates the ISO 3382 energy windows for every cell during the run.</p>
+    <p id="numbers"></p>
+  </div>
+  <div>
+    <h2>What this is not</h2>
+    <ul>
+      <li><b>A plan model, in 2-D.</b> About 44 × 28 m from published figures, not surveyed drawings. There are no balconies, ceiling, organ case or seating rake. Spreading is cylindrical, so levels fall off more slowly with distance than in the real hall, and lateral fractions run high.</li>
+      <li><b>Wave-solved to 1.07 kHz.</b> That is at least 8 cells per wavelength on a 4 cm grid. Above it, the full-band clips use an extrapolated high band, marked wherever it is used. A 4 kHz render needs 1.25 cm cells, about 16 times more work: that is the NVIDIA job.</li>
+      <li><b>Absorption is calibrated, not measured.</b> The audience damping is set so the bare hall's T<sub>60</sub> is about 2 s, the order of the hall's published occupied value, and it is frequency independent. The early decay comes out right (median EDT 1.8–2.1 s). The late tail does not: T30 is about 5.4 s, a double-slope decay from modes that a flat plan never sends through the audience. The ceiling and the seat rake would damp them in the real hall.</li>
+      <li><b>The seat score is a heuristic.</b> It adds the z-scores of strength and lateral fraction and subtracts those of distance from neutral clarity and of colouration. Each term is shown, so you can disagree with the weighting.</li>
+      <li><b>The music is synthesised.</b> The two-choir signal is an original sketch after the opening of the St Matthew Passion (public domain), not a transcription. The piano piece is original.</li>
+    </ul>
+  </div>
+</div></section>
+<footer class="band" style="padding-block:22px"><div class="wrap note">Independent reimplementation of the idea behind Fermioniq's Sofia workflow (symbolic PDE, generated GPU kernels, automated verification). Not affiliated with Fermioniq or the Royal Concertgebouw.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=v=>v==null||!isFinite(v)?'–':(+v).toFixed(2), f1=v=>v==null||!isFinite(v)?'–':(+v).toFixed(1);
+function lut(stops){const L=new Uint8ClampedArray(256*3);for(let i=0;i<256;i++){const t=i/255*(stops.length-1),k=Math.min(stops.length-2,Math.floor(t)),u=t-k;for(let c=0;c<3;c++)L[i*3+c]=stops[k][c]+(stops[k+1][c]-stops[k][c])*u}return L}
+const HEAT=lut([[18,5,9],[91,16,48],[184,50,74],[233,135,58],[247,216,140],[255,251,232]]);
+const DIV=lut([[16,52,96],[47,93,138],[150,180,210],[244,240,236],[228,150,130],[184,50,74],[110,14,38]]);
+const SCORE=lut([[16,52,96],[47,93,138],[150,180,210],[244,240,236],[233,194,122],[214,166,72],[138,90,18]]);
+const SEQ=lut([[20,12,40],[60,30,90],[120,50,110],[190,80,90],[235,140,70],[250,220,120]]);
+async function loadImg(file){const img=new Image();img.src='data/'+file;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);return {data:x.getImageData(0,0,c.width,c.height).data,W:c.width,H:c.height}}
+async function loadAtlas(meta,maskFile){const [a,m]=await Promise.all([loadImg(meta.file),maskFile?loadImg(maskFile):null]);return {meta,...a,mask:m}}
+function frameCanvas(at,k,L){const m=at.meta,c=document.createElement('canvas');c.width=m.w;c.height=m.h;const x=c.getContext('2d'),id=x.createImageData(m.w,m.h);const r=Math.floor(k/m.cols),cc=k%m.cols;for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++){const o=(j*m.w+i)*4;if(at.mask&&at.mask.data[(j*at.mask.W+i)*4]<128){id.data[o+3]=0;continue}const v=at.data[((r*m.h+j)*at.W+cc*m.w+i)*4];id.data[o]=L[v*3];id.data[o+1]=L[v*3+1];id.data[o+2]=L[v*3+2];id.data[o+3]=255}x.putImageData(id,0,0);return c}
+function sizeCanvas(cv,ratio){const w=cv.clientWidth||cv.parentElement.clientWidth,d=window.devicePixelRatio||1;cv.width=Math.round(w*d);cv.height=Math.round(w*ratio*d);cv.style.height=(w*ratio)+'px';return [cv.width,cv.height,d]}
+fetch('data/site.json').then(r=>r.json()).then(start).catch(e=>{$('figs').textContent='Could not load results: '+e});
+function start(S){
+  const G=S.geometry,SE=S.seats,O=S.optimize,gt=S.gates,R=S.render,ratio=G.Ly/G.Lx,F=SE.featured,pts=SE.points;
+  const sweet=F.filter(f=>f.kind==='sweet'),bad=F.filter(f=>f.kind==='bad');
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  $('figs').innerHTML=[[`${(R.air/1e3).toFixed(0)}k`,'air cells on a 4 cm grid'],[`${(SE.fmax/1000).toFixed(2)} kHz`,'highest wave-solved frequency'],[`${f2((v=>v[v.length>>1])(SE.bach.EDT.slice(0,SE.n81).filter(Number.isFinite).sort((x,y)=>x-y)))} s`,'median early decay time over the 81 seats (Bach)'],[`${pts.length-SE.n81}`,'candidate seats scored, 1 m apart'],[`${f1(mean(sweet.map(f=>SE.bach.G[f.q]))-mean(bad.map(f=>SE.bach.G[f.q])))} dB`,'louder at the best seats than the worst (Bach)'],[`${Object.values(gt).filter(g=>g.status==='PASS').length} / 4`,'verification gates pass']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  function geo(W,H,pad){const sx=(W-2*pad)/G.Lx,sy=(H-2*pad)/G.Ly;return {X:x=>pad+x*sx,Y:y=>H-pad-y*sy,sx,sy}}
+  function outline(x,g,d,col){const [cx,cy]=G.chamfer;x.strokeStyle=col;x.lineWidth=2*d;x.beginPath();[[cx,0],[G.Lx,0],[G.Lx,G.Ly],[cx,G.Ly],[0,G.Ly-cy],[0,cy],[cx,0]].forEach(([a,b],i)=>i?x.lineTo(g.X(a),g.Y(b)):x.moveTo(g.X(a),g.Y(b)));x.stroke()}
+  function label(x,t,px,py,d,col,al){x.font=`600 ${13*d}px "Source Sans 3",sans-serif`;x.textAlign=al||'left';x.lineWidth=3*d;x.strokeStyle='rgba(13,7,9,.85)';x.strokeText(t,px,py);x.fillStyle=col||'#f7efe6';x.fillText(t,px,py)}
+  function sources(x,g,d,list,names){list.forEach(([px,py],k)=>{x.fillStyle='#d6a648';x.beginPath();x.arc(g.X(px),g.Y(py),5*d,0,7);x.fill();x.strokeStyle='#1b1416';x.lineWidth=1.5*d;x.stroke();if(names)label(x,names[k],g.X(px)+9*d,g.Y(py)+4*d,d,'#f7d88c')})}
+  function badge(x,g,d,f){const [px,py]=f.xy,c=f.kind==='sweet'?'#d6a648':'#7fb0dc';x.fillStyle=c;x.beginPath();x.arc(g.X(px),g.Y(py),10*d,0,7);x.fill();x.strokeStyle='#0d0709';x.lineWidth=2*d;x.stroke();x.fillStyle='#1b1416';x.font=`700 ${12*d}px "Source Sans 3",sans-serif`;x.textAlign='center';x.fillText((f.kind==='sweet'?'B':'W')+f.rank,g.X(px),g.Y(py)+4*d)}
+  function blit(x,g,c){x.imageSmoothingEnabled=true;x.drawImage(c,g.X(0),g.Y(G.Ly),G.Lx*g.sx,G.Ly*g.sy)}
+  const atl={},frameCache={};
+  function fc(key,k,L){const kk=key+':'+k;if(!frameCache[kk])frameCache[kk]=frameCanvas(atl[key],k,L);return frameCache[kk]}
+  const prog=()=>document.querySelector('input[name=prog]:checked').value,hear=()=>document.querySelector('input[name=hear]:checked').value,band=()=>document.querySelector('input[name=band]:checked').value;
+  // ------------------------------------------------ hero
+  const audio={};const A=n=>audio[n]||(audio[n]=new Audio('data/audio/'+n));
+  function heroFile(){const p=prog(),h=hear();if(h==='dry')return `dry_${p}.wav`;const f=(h==='sweet'?sweet:bad)[0];return `${p}_seat${F.indexOf(f)}_full.wav`}
+  let cur=null,playing=false,raf=0;
+  function drawHall(t){const cv=$('hall'),[W,H,d]=sizeCanvas(cv,ratio),x=cv.getContext('2d'),g=geo(W,H,14*d);x.fillStyle='#0d0709';x.fillRect(0,0,W,H);const key='music_'+prog(),a=atl[key];if(a){const m=a.meta,k=Math.max(0,Math.min(m.n-1,Math.floor(t/m.frame_dt)));blit(x,g,fc(key,k,HEAT))}
+    outline(x,g,d,'#e8d9c6');sources(x,g,d,G.sources[prog()==='bach'?'bach':'four_pianos'],prog()==='bach'?['Chorus I','Chorus II']:null);[sweet[0],bad[0]].forEach(f=>badge(x,g,d,f));label(x,'Stage',g.X(6.5),g.Y(1.2),d,'#cdbab0','center');$('tc').textContent=t.toFixed(2)+' s'}
+  const dur=()=>{const a=atl['music_'+prog()];return a?a.meta.n*a.meta.frame_dt:10};
+  function tick(){const t=cur?cur.currentTime:0;drawHall(t);$('scrub').value=Math.round(t/dur()*1000);if(playing&&cur&&!cur.ended)raf=requestAnimationFrame(tick);else stop()}
+  function stop(){playing=false;$('play').textContent='Play';$('play').classList.remove('on');$('play').setAttribute('aria-pressed','false');cancelAnimationFrame(raf)}
+  function choose(keep){const t=cur?cur.currentTime:0,was=playing;if(cur)cur.pause();cur=A(heroFile());try{cur.currentTime=keep?t:0}catch(e){}if(was)cur.play().catch(()=>stop());drawHall(cur.currentTime||0);const h=hear(),f=(h==='sweet'?sweet:bad)[0];$('hnote').textContent=h==='dry'?'dry sources, no room':`listening at ${h==='sweet'?'B1':'W1'}: ${f.xy[0]} m from the stage wall, ${f.xy[1]} m from the side`}
+  $('play').onclick=()=>{if(!cur)choose(false);if(playing){cur.pause();stop();return}cur.play().then(()=>{playing=true;$('play').textContent='Pause';$('play').classList.add('on');$('play').setAttribute('aria-pressed','true');tick()}).catch(()=>stop())};
+  document.querySelectorAll('input[name=prog],input[name=hear]').forEach(r=>r.onchange=()=>choose(r.name==='hear'));
+  $('scrub').oninput=e=>{const t=e.target.value/1000*dur();if(!cur)choose(false);try{cur.currentTime=t}catch(_){}drawHall(t)};
+  // ------------------------------------------------ seats: score map and cards
+  const sc=SE.score,cand=pts.map((p,i)=>i).filter(i=>i>=SE.n81),smin=Math.min(...cand.map(i=>sc[i])),smax=Math.max(...cand.map(i=>sc[i]));
+  function drawScore(){const cv=$('scorecv'),[W,H,d]=sizeCanvas(cv,ratio),x=cv.getContext('2d'),g=geo(W,H,14*d);x.fillStyle='#0d0709';x.fillRect(0,0,W,H);cand.forEach(i=>{const [px,py]=pts[i],u=Math.round((sc[i]-smin)/(smax-smin)*255);x.fillStyle=`rgb(${SCORE[u*3]},${SCORE[u*3+1]},${SCORE[u*3+2]})`;x.fillRect(g.X(px-0.5)+0.5,g.Y(py+0.5)+0.5,g.sx-1,g.sy-1)});outline(x,g,d,'#e8d9c6');sources(x,g,d,G.sources.bach,['Chorus I','Chorus II']);sources(x,g,d,G.sources.four_pianos);F.forEach(f=>badge(x,g,d,f));label(x,'Stage',g.X(6.5),g.Y(1.2),d,'#cdbab0','center')}
+  const zOf=(arr,v)=>{const c=cand.map(i=>arr[i]),m=mean(c),s=Math.sqrt(mean(c.map(t=>(t-m)**2)));return (v-m)/s};
+  const why=f=>{const q=f.q,b=SE.bach,p=SE.pianos;const terms=[['strength',zOf(b.G,b.G[q])],['envelopment',zOf(b.LF,b.LF[q])],['clarity balance',-zOf(b.C80.map(Math.abs),Math.abs(b.C80[q]))],['even response',-zOf(b.rough,b.rough[q])]].sort((a,c)=>f.kind==='sweet'?c[1]-a[1]:a[1]-c[1]);
+    return `${f.kind==='sweet'?'Strongest on':'Weakest on'} ${terms[0][0]} and ${terms[1][0]}. Bach: G ${(b.G[q]>=0?'+':'')+f1(b.G[q])} dB, C80 ${f1(b.C80[q])} dB, LF ${f2(b.LF[q])}, colouration ±${f1(b.rough[q])} dB. Pianos: G ${(p.G[q]>=0?'+':'')+f1(p.G[q])} dB, C80 ${f1(p.C80[q])} dB.`};
+  $('cards').innerHTML=F.map((f,i)=>`<div class="card"><h3><span class="badge" style="background:${f.kind==='sweet'?'#d6a648':'#7fb0dc'}">${f.kind==='sweet'?'B':'W'}${f.rank}</span>${f.kind==='sweet'?'Best':'Worst'} seat ${f.rank}, ${esc(f.xy[0])} m · ${esc(f.xy[1])} m</h3><p>${esc(why(f))}</p><div class="btns"><button data-i="${i}" data-p="bach">Bach</button><button data-i="${i}" data-p="pianos">Pianos</button><button data-x="${SE.explorer.indexOf(f.q)}">Open in explorer</button></div></div>`).join('');
+  let clip=null;$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){selSeat(+b.dataset.x);$('explorer').scrollIntoView({behavior:'smooth'});return}const a=A(`${b.dataset.p}_seat${b.dataset.i}_${band()}.wav`);document.querySelectorAll('#cards button').forEach(x=>x.classList.remove('on'));if(clip&&clip!==a)clip.pause();if(clip===a&&!a.paused){a.pause();return}clip=a;a.currentTime=0;a.play().then(()=>b.classList.add('on')).catch(()=>{});a.onended=()=>b.classList.remove('on')};
+  $('seatslede').textContent=`All ${cand.length} candidate seats on a 1 m grid over the audience floor were scored for both programmes. Each seat has its own 2.4 s impulse response from every choir and piano. The score rewards strength (G) and early lateral energy (LF, envelopment), and penalises clarity far from neutral (|C80|) and an uneven response (colouration: the spread of the 1/3-octave response, 50 Hz to 1 kHz). The best seats (gold, B) and worst seats (blue, W) are at least 4 m apart.`;
+  // ------------------------------------------------ explorer
+  const EX=SE.explorer;let xsel=EX.indexOf(sweet[0].q);
+  const xprog=()=>document.querySelector('input[name=xprog]:checked').value;
+  function drawX(){const cv=$('xcanvas'),[W,H,d]=sizeCanvas(cv,ratio),x=cv.getContext('2d'),g=geo(W,H,14*d);cv._g=g;cv._d=d;x.fillStyle='#0d0709';x.fillRect(0,0,W,H);outline(x,g,d,'#e8d9c6');const a=G.audience;x.setLineDash([4*d,4*d]);x.strokeStyle='rgba(232,217,198,.4)';x.lineWidth=d;x.strokeRect(g.X(a[0]),g.Y(a[3]),(a[1]-a[0])*g.sx,(a[3]-a[2])*g.sy);x.setLineDash([]);
+    sources(x,g,d,G.sources[xprog()==='bach'?'bach':'four_pianos']);const Gm=SE[xprog()].G;EX.forEach(q=>{if(F.some(f=>f.q===q))return;const [px,py]=pts[q],u=Math.max(0,Math.min(255,Math.round((Gm[q]+6)/12*255)));x.fillStyle=`rgb(${DIV[u*3]},${DIV[u*3+1]},${DIV[u*3+2]})`;x.beginPath();x.arc(g.X(px),g.Y(py),6*d,0,7);x.fill()});F.forEach(f=>badge(x,g,d,f));const [sx_,sy_]=pts[EX[xsel]];x.strokeStyle='#fff';x.lineWidth=2.5*d;x.beginPath();x.arc(g.X(sx_),g.Y(sy_),13*d,0,7);x.stroke();label(x,'dots: strength G, blue −6 dB … red +6 dB',g.X(G.Lx-0.5),g.Y(0.4),d*0.95,'#cdbab0','right')}
+  $('xcanvas').onclick=e=>{const cv=$('xcanvas'),r=cv.getBoundingClientRect(),g=cv._g,d=cv._d,px=(e.clientX-r.left)*d,py=(e.clientY-r.top)*d;let best=-1,bd=1e9;EX.forEach((q,i)=>{const dd=Math.hypot(g.X(pts[q][0])-px,g.Y(pts[q][1])-py);if(dd<bd){bd=dd;best=i}});if(bd<30*d)selSeat(best)};
+  const PREF={G:['G (dB, vs hall mean)',v=>v>-1.5,'≥ −1.5'],C80:['C80 clarity (dB)',v=>v>=-2&&v<=2,'−2 to +2'],D50:['D50 definition',v=>v>=0.3&&v<=0.65,'0.30–0.65'],LF:['LF lateral fraction',v=>v>=0.2,'≥ 0.20'],EDT:['EDT (s)',v=>v>=1.8&&v<=2.6,'1.8–2.6'],T30:['T30 late tail (s)*',v=>v>=1.8&&v<=2.6,'1.8–2.6'],rough:['Colouration (dB)',v=>v<=3,'≤ 3']};
+  function selSeat(e){xsel=e;const q=EX[e],p=xprog(),M=SE[p],f=F.find(f=>f.q===q);$('xtitle').textContent=(f?`${f.kind==='sweet'?'Best':'Worst'} seat ${f.rank}: `:'Seat ')+`${pts[q][0]} m from the stage wall, ${pts[q][1]} m from the side`;
+    $('xtab').innerHTML='<thead><tr><th>Parameter</th><th class="n">This seat</th><th class="n">Hall median</th><th class="n">Preferred</th><th>Verdict</th></tr></thead><tbody>'+Object.entries(PREF).map(([k,[n,ok,r]])=>{const v=M[k][q],med=[...M[k].slice(0,SE.n81)].sort((a,b)=>a-b)[40],fm=k==='D50'||k==='LF'?f2:f1;return `<tr><td>${n}</td><td class="n">${fm(v)}</td><td class="n">${fm(med)}</td><td class="n">${r}</td><td class="${ok(v)?'ok':'no'}">${ok(v)?'in range':'outside'}</td></tr>`}).join('')+'</tbody>';
+    drawX();edcChart();specChart();$('xstat').textContent=''}
+  function edcChart(){const s=$('xedc'),W=s.clientWidth,H=s.clientHeight,m={l:40,r:10,t:16,b:24},p=xprog(),q=EX[xsel];const L=q<SE.n81?SE[p].edc81[q]:SE[p].edc_featured[F.findIndex(f=>f.q===q)];if(!L)return;const X=t=>m.l+t/2.4*(W-m.l-m.r),Y=v=>m.t+(-v)/60*(H-m.t-m.b);let h=`<text x="${m.l}" y="12">energy decay at this seat (Schroeder), dB</text>`;[0,-20,-40,-60].forEach(v=>h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);h+=`<polyline fill="none" stroke="var(--velvet)" stroke-width="2.4" points="${L.map(([t,v])=>X(t)+','+Y(Math.max(-60,v))).join(' ')}"/>`;[0.5,1,1.5,2].forEach(t=>h+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${t} s</text>`);s.innerHTML=h}
+  function specChart(){const s=$('xspec'),W=s.clientWidth,H=s.clientHeight,m={l:40,r:10,t:16,b:24},p=xprog(),fcs=SE.third_oct,sp=SE[p].spec_explorer[xsel];const mu=mean(sp),dd=sp.map(v=>v-mu);const X=i=>m.l+(i+0.5)/fcs.length*(W-m.l-m.r),Y=v=>m.t+(10-v)/20*(H-m.t-m.b),bw=(W-m.l-m.r)/fcs.length*0.7;let h=`<text x="${m.l}" y="12">1/3-octave response, dB re its mean (colouration)</text>`;[10,0,-10].forEach(v=>h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-5}" y="${Y(v)+4}" text-anchor="end">${v>0?'+':''}${v}</text>`);dd.forEach((v,i)=>{const y0=Y(0),y1=Y(Math.max(-10,Math.min(10,v)));h+=`<rect x="${X(i)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.abs(y1-y0)}" fill="${v>=0?'var(--gilt)':'var(--slate)'}"/>`});fcs.forEach((f,i)=>{if(i%3===0||W>520)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${f<1000?Math.round(f):'1k'}</text>`});s.innerHTML=h}
+  let actx=null,refGain={},cache={},playingSrc=null;
+  async function buf(url){if(!cache[url]){const ab=await (await fetch(url)).arrayBuffer();cache[url]=await actx.decodeAudioData(ab)}return cache[url]}
+  async function render(e,p){const rir=await buf(`data/rir/seat_${e}.wav`),ch=p==='bach'?[0,1]:[2,3,4,5],stems=await Promise.all(ch.map((c,j)=>buf(`data/audio/stem_${p}_${j}.wav`)));const len=Math.max(...stems.map(b=>b.length))+Math.round(1.5*actx.sampleRate);const oc=new OfflineAudioContext(1,len,actx.sampleRate);ch.forEach((c,j)=>{const ir=oc.createBuffer(1,rir.length,rir.sampleRate);ir.copyToChannel(rir.getChannelData(c),0);const cv=oc.createConvolver();cv.normalize=false;cv.buffer=ir;const s=oc.createBufferSource();s.buffer=stems[j];s.connect(cv);cv.connect(oc.destination);s.start(0)});return oc.startRendering()}
+  const peak=b=>{const d=b.getChannelData(0);let m=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>m)m=a}return m};
+  $('xplay').onclick=async()=>{try{actx=actx||new AudioContext();await actx.resume();if(playingSrc){playingSrc.stop();playingSrc=null;$('xplay').textContent='Play this seat';$('xplay').classList.remove('on');return}const p=xprog();$('xstat').textContent='rendering…';if(refGain[p]==null){const r1=await render(EX.indexOf(bad[0].q),p),r2=await render(EX.indexOf(sweet[0].q),p);refGain[p]=0.85/Math.max(peak(r1),peak(r2))}const out=await render(xsel,p);const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=refGain[p];s.buffer=out;s.connect(g);const lim=actx.createDynamicsCompressor();lim.threshold.value=-2;lim.ratio.value=20;g.connect(lim);lim.connect(actx.destination);s.start();playingSrc=s;$('xplay').textContent='Stop';$('xplay').classList.add('on');$('xstat').textContent='wave-solved band, this seat';s.onended=()=>{if(playingSrc===s){playingSrc=null;$('xplay').textContent='Play this seat';$('xplay').classList.remove('on')}}}catch(err){$('xstat').textContent='audio unavailable here: '+err.message}};
+  document.querySelectorAll('input[name=xprog]').forEach(r=>r.onchange=()=>selSeat(xsel));
+  // ------------------------------------------------ acoustic maps
+  const MAPINFO={G:['Strength G','dB relative to the mean over the audience floor; blue quieter, red louder',DIV],C80:['Clarity C80','dB, early (0–80 ms) over late energy; blue reverberant, red clear',DIV],D50:['Definition D50','fraction of energy in the first 50 ms',SEQ],LF:['Early lateral fraction LF','cross-hall energy 5–80 ms over omni 0–80 ms; high values feel enveloping (2-D overstates it)',SEQ]};
+  const mapImgs={};
+  async function drawMaps(){const p=document.querySelector('input[name=mprog]:checked').value,grid=$('mapgrid');if(!grid.children.length)grid.innerHTML=Object.keys(MAPINFO).map(k=>`<figure><div class="dark"><canvas id="map_${k}"></canvas></div><figcaption id="cap_${k}"></figcaption></figure>`).join('');
+    for(const k of Object.keys(MAPINFO)){const meta=S.maps[`${p}_${k}`];if(!mapImgs[meta.file])mapImgs[meta.file]=await loadImg(meta.file);const im=mapImgs[meta.file],L=MAPINFO[k][2];const c=document.createElement('canvas');c.width=im.W;c.height=im.H;const x0=c.getContext('2d'),id=x0.createImageData(im.W,im.H);for(let i=0;i<im.W*im.H;i++){const v=im.data[i*4];if(v===0){id.data[i*4+3]=0;continue}id.data[i*4]=L[v*3];id.data[i*4+1]=L[v*3+1];id.data[i*4+2]=L[v*3+2];id.data[i*4+3]=255}x0.putImageData(id,0,0);
+      const cv=$('map_'+k),[W,H,d]=sizeCanvas(cv,ratio),x=cv.getContext('2d'),g=geo(W,H,10*d);x.fillStyle='#0d0709';x.fillRect(0,0,W,H);blit(x,g,c);outline(x,g,d*0.8,'#e8d9c6');sources(x,g,d*0.8,G.sources[p==='bach'?'bach':'four_pianos']);F.forEach(f=>badge(x,g,d*0.75,f));
+      const fmt=v=>k==='D50'||k==='LF'?v.toFixed(2):v.toFixed(1);$('cap_'+k).innerHTML=`<b>${MAPINFO[k][0]}</b>: ${esc(MAPINFO[k][1])}. Scale ${fmt(meta.lo)} to ${fmt(meta.hi)}; audience floor 10th / 50th / 90th percentile ${fmt(meta.p10)} / ${fmt(meta.p50)} / ${fmt(meta.p90)}.`}}
+  document.querySelectorAll('input[name=mprog]').forEach(r=>r.onchange=drawMaps);
+  // ------------------------------------------------ impulse
+  let it=0.3,iplay=false;
+  function drawImp(){const a=atl.impulse;if(!a)return;const cv=$('imp'),[W,H,d]=sizeCanvas(cv,ratio),x=cv.getContext('2d'),g=geo(W,H,10*d);x.fillStyle='#0d0709';x.fillRect(0,0,W,H);const m=a.meta,k=Math.min(m.n-1,Math.floor(it*m.n));blit(x,g,fc('impulse',k,DIV));outline(x,g,d,'#e8d9c6');sources(x,g,d,G.sources.bach);$('itc').textContent=(k*m.frame_dt*1000).toFixed(0)+' ms';$('iscrub').value=Math.round(it*1000)}
+  $('iscrub').oninput=e=>{it=e.target.value/1000;drawImp()};
+  $('iplay').onclick=()=>{iplay=!iplay;$('iplay').textContent=iplay?'Pause':'Play';$('iplay').classList.toggle('on',iplay);let last=performance.now();const step=now=>{if(!iplay)return;const m=atl.impulse.meta;it+=(now-last)/1000/(m.n*m.frame_dt*60);last=now;if(it>=1)it=0;drawImp();requestAnimationFrame(step)};if(iplay)requestAnimationFrame(step)};
+  // ------------------------------------------------ pianos
+  function drawTones(){const a=atl.tones;if(!a)return;const N=S.fields.tones.notes,hz={C2:65.41,G2:98,C3:130.81,G3:196,C4:261.63,G4:392,C5:523.25};if(!$('tones').children.length)$('tones').innerHTML=N.map((n,k)=>`<figure><div class="dark"><canvas id="tone${k}"></canvas></div><figcaption><b>${esc(n)}</b>, ${f1(hz[n])} Hz, λ ${f2(343/hz[n])} m</figcaption></figure>`).join('');N.forEach((n,k)=>{const cv=$('tone'+k),[W,H,d]=sizeCanvas(cv,ratio),x=cv.getContext('2d'),g=geo(W,H,6*d);x.fillStyle='#0d0709';x.fillRect(0,0,W,H);blit(x,g,fc('tones',k,HEAT));outline(x,g,d*0.6,'#e8d9c6');G.sources.four_pianos.forEach(([px,py])=>{x.fillStyle='#d6a648';x.beginPath();x.arc(g.X(px),g.Y(py),2.5*d,0,7);x.fill()})})}
+  let pt=3.2;const pa=A(`pianos_seat${F.indexOf(sweet[0])}_full.wav`);
+  function drawPno(t){const a=atl.music_pianos;if(!a)return;const cv=$('pno'),[W,H,d]=sizeCanvas(cv,ratio),x=cv.getContext('2d'),g=geo(W,H,10*d);x.fillStyle='#0d0709';x.fillRect(0,0,W,H);const m=a.meta,k=Math.max(0,Math.min(m.n-1,Math.floor(t/m.frame_dt)));blit(x,g,fc('music_pianos',k,HEAT));outline(x,g,d,'#e8d9c6');sources(x,g,d,G.sources.four_pianos);badge(x,g,d,sweet[0]);$('ptc').textContent=t.toFixed(2)+' s'}
+  $('pplay').onclick=()=>{if(!pa.paused){pa.pause();$('pplay').textContent='Play with sound';$('pplay').classList.remove('on');return}pa.currentTime=0;pa.play().then(()=>{$('pplay').textContent='Pause';$('pplay').classList.add('on');const f=()=>{pt=pa.currentTime;drawPno(pt);if(!pa.paused&&!pa.ended)requestAnimationFrame(f);else{$('pplay').textContent='Play with sound';$('pplay').classList.remove('on')}};f()}).catch(()=>{})};
+  // ------------------------------------------------ design (bass band, from the first study)
+  const sp=O.s_opt,ds=S.heldout;
+  function drawPanels(){const cv=$('panels'),[W,H,d]=sizeCanvas(cv,ratio),x=cv.getContext('2d'),g=geo(W,H,24*d);x.fillStyle='#0d0709';x.fillRect(0,0,W,H);outline(x,g,d,'#e8d9c6');const D=3.2;let k=0;const sd=G.side_panels;const bar=(x0,y0,w,h)=>{x.fillStyle='#d6a648';x.fillRect(Math.min(x0,x0+w),Math.min(y0,y0+h),Math.abs(w),Math.abs(h))};
+    for(const side of [0,1])for(let i=0;i<sd.length-1;i++){const s=sp[k++],y0=side?G.Ly:0,dir=side?-1:1;bar(g.X(sd[i])+d,g.Y(y0),(sd[i+1]-sd[i])*g.sx-2*d,-dir*s*D*g.sy)}
+    const rr=G.rear_panels;for(let i=0;i<rr.length-1;i++){const s=sp[k++];bar(g.X(G.Lx),g.Y(rr[i+1])+d,-s*D*g.sx,(rr[i+1]-rr[i])*g.sy-2*d)}
+    x.setLineDash([5*d,4*d]);x.strokeStyle='rgba(247,239,230,.7)';x.lineWidth=1.2*d;x.beginPath();x.moveTo(g.X(sd[0]),g.Y(0.5*D));x.lineTo(g.X(G.Lx-0.5*D),g.Y(0.5*D));x.lineTo(g.X(G.Lx-0.5*D),g.Y(G.Ly-0.5*D));x.lineTo(g.X(sd[0]),g.Y(G.Ly-0.5*D));x.stroke();x.setLineDash([]);sources(x,g,d,G.sources.bach);label(x,'Stage',g.X(6.5),g.Y(G.Ly/2)+4*d,d,'#cdbab0','center');label(x,'(absorber depth not to scale)',g.X(29),g.Y(G.Ly/2)+4*d,d,'#cdbab0','center')}
+  const cols=[['bare','Bare hall'],['uniform','Uniform panels'],['optimized','Adjoint panels']];
+  const rows=[['Training: 0.25 m grid, bass pulse',O.std_db],['Held-out: 0.125 m grid, Bach sketch (bass)',{bare:ds.bare.std_db,uniform:ds.uniform.std_db,optimized:ds.optimized.std_db}]];
+  const mxs=Math.max(...rows.flatMap(r=>Object.values(r[1])));
+  $('bars').innerHTML=rows.map(([t,v])=>`<p class="note" style="margin:8px 0 2px">${esc(t)}</p>`+cols.map(([k,n])=>`<div><span>${n}</span><i style="width:${(v[k]/mxs*100).toFixed(1)}%;${k==='optimized'?'background:var(--gilt)':k==='bare'?'background:var(--slate)':''}"></i><span class="v">${f2(v[k])}</span></div>`).join('')).join('');
+  const gap=v=>100*(v.uniform-v.optimized)/(v.uniform-v.bare);
+  $('designlede').textContent=`This study is in the bass band (40–160 Hz), where low-frequency absorbers act. Thirty wall panels share a fixed absorber budget. The adjoint, one reverse sweep through ${O.steps.toLocaleString()} generated time steps, chooses where the absorbers go so the bass stays as even as possible over 81 seats.`;
+  $('designnote').textContent=`Honest reading: any absorber layout tried makes the bass less even than the bare hall. The adjoint layout removes ${gap(O.std_db).toFixed(0)} % of the unevenness that a uniform layout adds on the training problem, and ${gap(ds).toFixed(0)} % on held-out music at twice the resolution. That is real but small.`;
+  function conv(){const s=$('conv'),W=s.clientWidth,H=s.clientHeight,m={l:44,r:10,t:10,b:26};const h=S.opt_history,ys=h.map(r=>r.std_db),y0=Math.min(...ys,O.std_db.bare)-0.02,y1=Math.max(...ys)+0.02;const X=i=>m.l+i/(h.length-1)*(W-m.l-m.r),Y=v=>m.t+(y1-v)/(y1-y0)*(H-m.t-m.b);let p='';[y0,(y0+y1)/2,y1].forEach(v=>p+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`);p+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(O.std_db.bare)}" y2="${Y(O.std_db.bare)}" stroke="var(--slate)" stroke-dasharray="4 4"/><text x="${W-m.r}" y="${Y(O.std_db.bare)-6}" text-anchor="end">bare hall</text><polyline fill="none" stroke="var(--gilt)" stroke-width="2.5" points="${ys.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/><text x="${m.l}" y="${H-6}">iteration 0</text><text x="${W-m.r}" y="${H-6}" text-anchor="end">${h.length-1}</text>`;s.innerHTML=p}
+  // ------------------------------------------------ gates
+  const g1=gt.g1,g2=gt.g2,g3=gt.g3;
+  const res=[['G0',gt.g0,'SymPy residual = 0'],['G1',g1,`|ΔE|/E = ${g1.drift_f64.toExponential(1)} (float64), ${g1.drift_f32.toExponential(1)} (float32); forward Euler ${g1.euler_growth==null?'overflows':'grows '+g1.euler_growth.toExponential(1)+'×'}`],['G2',g2,`${g2.n_peaks} peaks, worst ${g2.max_err_hz.toFixed(3)} Hz off (bin ${g2.bin_hz.toFixed(3)} Hz); order ${g2.observed_orders.map(o=>o.toFixed(3)).join(', ')}`],['G3',g3,`worst relative error ${g3.worst_rel_err.toExponential(1)} over ${g3.rows.length} directions, ${g3.n_params} parameters`]];
+  $('gates').innerHTML='<thead><tr><th>Gate</th><th>Test</th><th>Criterion</th><th>Result</th><th>Status</th></tr></thead><tbody>'+res.map(([k,g,r])=>`<tr><td><b>${k}</b></td><td>${esc(g.name)}</td><td class="note">${esc(g.criterion)}</td><td>${esc(r)}</td><td class="${g.status==='PASS'?'pass':'fail'}">${esc(g.status)}</td></tr>`).join('')+'</tbody>';
+  function energy(){const s=$('energy'),W=s.clientWidth,H=s.clientHeight,m={l:50,r:12,t:12,b:28};const lg=v=>Math.log10(Math.max(1e-16,Math.abs(v-1)));const A1=g1.trace_f64,B1=g1.trace_f32,E=g1.euler_trace.filter(r=>r[1]!=null&&isFinite(r[1]));const nmax=g1.steps,y0=-16,y1=4;const X=n=>m.l+n/nmax*(W-m.l-m.r),Y=v=>m.t+(y1-v)/(y1-y0)*(H-m.t-m.b);let p='';for(let v=y0;v<=y1;v+=4)p+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">1e${v}</text>`;const line=(d,c,w)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${d.map(r=>X(r[0])+','+Y(Math.min(y1,lg(r[1])))).join(' ')}"/>`;p+=line(A1,'var(--slate)',2)+line(B1,'var(--gilt)',2)+line(E,'var(--bad)',2.5);const eL=E[E.length-1];p+=`<text x="${X(eL[0])+6}" y="${Y(Math.min(y1,lg(eL[1])))+12}">forward Euler</text><text x="${W-m.r}" y="${Y(lg(B1[B1.length-1][1]))-8}" text-anchor="end">leapfrog, float32</text><text x="${W-m.r}" y="${Y(-13)-6}" text-anchor="end">leapfrog, float64</text><text x="${m.l}" y="${H-6}">step 0</text><text x="${W-m.r}" y="${H-6}" text-anchor="end">${nmax.toLocaleString()}</text>`;s.innerHTML=p}
+  $('energynote').textContent=`Relative energy error |E/E0 − 1|, log scale. Rigid walls including the stage chamfers, no absorption, ${f1(g1.sim_s)} s of sound. Leapfrog conserves a staggered-in-time energy to round-off; forward Euler gains energy every step until it overflows.`;
+  function spec(){const s=$('spec'),W=s.clientWidth,H=s.clientHeight,m={l:12,r:12,t:12,b:28};const f=g2.spectrum.f,a=g2.spectrum.a,fx=20;const X=v=>m.l+(v-1)/(fx-1)*(W-m.l-m.r),Y=v=>m.t+(1-Math.max(0,(Math.log10(v+1e-9)+3)/3))*(H-m.t-m.b);let p='';g2.modes.forEach(md=>p+=`<line x1="${X(md.f)}" x2="${X(md.f)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--gilt)" stroke-opacity=".55"/>`);p+=`<polyline fill="none" stroke="var(--slate)" stroke-width="1.6" points="${f.map((v,i)=>X(v)+','+Y(a[i])).join(' ')}"/>`;for(let v=5;v<=20;v+=5)p+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${v} Hz</text>`;p+=`<text x="${W-m.r}" y="${m.t+14}" text-anchor="end">gold: analytic f(m,n)</text>`;s.innerHTML=p}
+  $('specnote').textContent=`Spectrum at two seats after an impulse in the bare rigid box, 32 s of sound. All ${g2.n_peaks} detected peaks fall on analytic modes within ${g2.max_err_hz.toFixed(3)} Hz. A pure (3,2) mode on 1.0, 0.5 and 0.25 m grids converges to the exact 16.935 Hz at order ${g2.observed_orders[1].toFixed(2)}.`;
+  const ws=R.wall_survey;$('numbers').textContent=`The 1 kHz renders use ${R.nx} × ${R.ny} cells at 4 cm with a ${(R.dt*1e6).toFixed(1)} µs time step: ${R.steps_survey.toLocaleString()} steps per impulse response, with 809 listening points recorded every step. Nine renders ran in parallel on a laptop CPU through Warp's CPU backend. The six surveys took ${Math.round(Math.max(...ws)/60)} min, the music ${Math.round(Math.max(R.wall_music.bach,R.wall_music.pianos)/60)} min and the tones ${Math.round(R.wall_tones/60)} min. The same script runs on CUDA with DEVICE=cuda:0, and DX=0.0125 takes it to 4 kHz.`;
+  // ------------------------------------------------ boot
+  const redraw=()=>{drawHall(cur?cur.currentTime:2.2);drawScore();drawX();edcChart();specChart();drawImp();drawTones();drawPno(pt);drawPanels();conv();energy();spec();drawMaps()};
+  Promise.all([loadAtlas(S.fields.music_bach,S.fields.mask16).then(a=>atl.music_bach=a),loadAtlas(S.fields.music_pianos,S.fields.mask16).then(a=>atl.music_pianos=a),loadAtlas(S.fields.impulse,S.fields.mask8).then(a=>atl.impulse=a),loadAtlas(S.fields.tones,S.fields.mask8).then(a=>atl.tones=a)]).then(redraw).catch(e=>console.error(e));
+  selSeat(xsel);drawScore();drawPanels();conv();energy();spec();drawMaps();drawHall(0);
+  let rt=0;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(redraw,120)});ro.observe(document.body);
+}
+}
+</script>
+</body>
+</html>

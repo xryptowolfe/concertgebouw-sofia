@@ -1,0 +1,9 @@
+{
+ "dx": 0.0625,
+ "target_T30": 2.2,
+ "sigma": 2700.0,
+ "calibration": "given",
+ "stage": "done",
+ "device": "Tesla T4 (Colab), Warp 1.20",
+ "note": "groups 0-4 and 5-8 ran in two Colab sessions (the first runtime disconnected); same code, sigma and grid"
+}
