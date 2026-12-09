@@ -69,6 +69,8 @@ def main():
     elif sig_env:
         sigma = float(sig_env)
         man["calibration"] = "given"
+        if os.environ.get("SURFACE"):
+            surface = json.loads(os.environ["SURFACE"])     # v3.2: fixed impedance setting (e.g. a convergence run)
     else:
         run(["calibrate", *map(str, SIGMAS)], {"RIR_S": "1.6"})
         cal = json.load(open(os.path.join(OUT, f"calibrate_{'_'.join(map(str, SIGMAS))}.json")))
