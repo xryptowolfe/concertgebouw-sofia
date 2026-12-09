@@ -224,8 +224,12 @@ Surface absorption converges much better than the damping layer did.
   holds: the best €59 and €29 seats are again row-0 side seats.
 
 **Outputs**
-- Analysis, convergence and site build ran on Colab, and only their outputs (37 MB) were downloaded. The
-  1 GB of raw impulse archives stayed on the VM, because the tunnel ran at about 60 KB/s.
+- Analysis, convergence and site build ran on Colab, because the tunnel ran at about 60 KB/s.
+- The raw impulse archives (1.05 GB, 18 `.npz` files) were copied to Google Drive, downloaded, checked against
+  their SHA-256 sums (29 of 29 files OK) and installed in `results/c3d_v32_*/`. They are git-ignored because of
+  their size; the checksum lists are committed.
+- A local re-run of the analysis from those archives reproduces the Colab verdict exactly: every seat score is
+  identical, and so are the top 10 and the best seat per zone.
 - `results/c3d_v32_dx0.0625/` and `results/c3d_v32_dx0.125/` hold the verdict, manifest, calibrations and logs.
 - The convergence result is in `results/convergence_c3d_v32_dx0.125_vs_c3d_v32_dx0.0625.json`.
 
