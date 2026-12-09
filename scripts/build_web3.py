@@ -101,7 +101,18 @@ def main(run):
     if site["gate2_fine"]:
         site["gate2_fine"] = {k: vv for k, vv in site["gate2_fine"].items() if k not in ("spectrum", "peaks")}
     cals = [f for f in os.listdir(run) if f.startswith("calibrate_") and f.endswith(".json")]
-    if site["manifest"] and site["manifest"].get("calibration") == "given" and cals:
+    surf_cals = [f for f in cals if f.startswith("calibrate_surf_")]
+    if site["manifest"] and site["manifest"].get("surface") and surf_cals:
+        # v3.2: impedance boundaries; every 6.25 cm trial (wall / audience admittance) with its T20 per band
+        trials = []
+        for f in sorted(surf_cals):
+            for key, r in json.load(open(os.path.join(run, f)))["results"].items():
+                b = r["bands"]
+                trials.append({"surface": json.loads(key), "T20": {k: b[k]["T20"] for k in b},
+                               "T20_125_250": float(np.mean([b[k]["T20"] for k in ("125", "250") if k in b and b[k]["T20"]]))})
+        site["manifest"]["calibration"] = {"trials": trials, "surface": site["manifest"]["surface"], "target": 2.2,
+                                           "note": "one wall-admittance adjustment after two trials; mean T20 over 125 and 250 Hz"}
+    elif site["manifest"] and site["manifest"].get("calibration") == "given" and cals:
         # sigma was fixed after a sweep that did not bracket the target: show that sweep
         c = json.load(open(os.path.join(run, cals[0])))["results"]
         sg = sorted(c, key=float)

@@ -91,7 +91,8 @@ def main():
     man["surface"] = surface
     man["stage"] = "impulses"
     json.dump(man, open(os.path.join(OUT, "manifest.json"), "w"))
-    groups = os.environ.get("GROUPS", "0 1 2 3 4 5 6 7 8").split()
+    # CG_GROUPS (bash treats GROUPS as a special variable, so GROUPS= on a bash command line never arrives)
+    groups = os.environ.get("CG_GROUPS", os.environ.get("GROUPS", "0 1 2 3 4 5 6 7 8")).split()
     for gidx in groups:
         if os.path.exists(os.path.join(OUT, f"impulse_{gidx}.npz")):
             continue
