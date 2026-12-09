@@ -175,9 +175,63 @@ The old gates G0, G1 and G3 pass unchanged. G2 at 0.5 m still fails exactly as i
 - Frequency-dependent admittances. ξ is real (frequency-independent) here, and a real hall's audience
   absorbs more at mid frequencies than at 63 Hz.
 
+### v3.2 GPU run: impedance boundaries at 6.25 cm (Colab T4, 9 Dec 2026, commit 9da5af3)
+
+**Calibration** (T20 at 63 / 125 / 250 Hz; 2 s records, stage-wide source, 280 seats):
+
+| Trial (wall ξ / audience ξ) | 63 Hz | 125 Hz | 250 Hz | 125–250 Hz mean |
+|---|---|---|---|---|
+| 0.01 / 0.3 | 2.25 s | 2.15 s | 1.94 s | 2.05 s |
+| 0.01 / 1.0 | 1.80 s | 2.13 s | 2.02 s | 2.07 s |
+| **0.007 / 0.3 (used)** | 2.58 s | 2.44 s | 2.13 s | **2.28 s** |
+
+- Above 100 Hz the audience admittance barely matters (α_rand 0.84–0.91 either way), so the wall admittance
+  was the knob. It was adjusted once, as agreed; a guard required 2.2 ± 0.1 s.
+- Interpolating would give wall ξ ≈ 0.0085. That was not run.
+- The 500 Hz octave does not fit below fmax = 686 Hz at 6.25 cm.
+
+**Survey**
+- 9 groups, 145 min on the T4.
+- Seat-median T20: 2.17 s (Beethoven) and 2.12 s (Sibelius), against v3.1's 2.66 / 2.57 s.
+- LF: maximum 0.92 (Beethoven) and 0.75 (Sibelius). No seat is above 1.
+
+**Grid convergence (12.5 vs 6.25 cm, same band)**
+
+| | v3.1 | v3.2 |
+|---|---|---|
+| Score rank correlation | 0.81 | **0.91** |
+| Top-decile overlap | 55 % | **78 %** |
+| Bottom-decile overlap | 68 % | **74 %** |
+| Colouration ("rough") correlation | 0.71 / 0.64 | **0.93 / 0.95** |
+
+Surface absorption converges much better than the damping layer did.
+
+**The ranking moved**
+- Rank correlation with v3.1 is 0.58, and only 40 % of the top-decile seats are the same.
+- Front-stalls rows 0–3 fell from the 67th to the 43rd median percentile. The €29 zone median went from 0.63 to
+  −1.05.
+- Best seats on sale, by price:
+
+| Price | Best seat on sale | Percentile |
+|---|---|---|
+| €130.90 | Zaal front L row 9 seat 39 | top of the hall |
+| €97.90 | Podium L row 14 seat 35 | 97th |
+| €174.90 | Zaal front R row 18 seat 16 | |
+| €59 | Zaal rear L row 30 seat 38 | unchanged |
+
+- Price–score rank correlation: 0.13.
+- The absorption model is the largest single sensitivity of the result found so far. The row-0 caveat still
+  holds: the best €59 and €29 seats are again row-0 side seats.
+
+**Outputs**
+- Analysis, convergence and site build ran on Colab, and only their outputs (37 MB) were downloaded. The
+  1 GB of raw impulse archives stayed on the VM, because the tunnel ran at about 60 KB/s.
+- `results/c3d_v32_dx0.0625/` and `results/c3d_v32_dx0.125/` hold the verdict, manifest, calibrations and logs.
+- The convergence result is in `results/convergence_c3d_v32_dx0.125_vs_c3d_v32_dx0.0625.json`.
+
 Planned for v4, in priority order:
-1. **Surface-impedance boundaries:** the prototype above is done. Left to do: the 6.25 cm GPU calibration, a
-   seat re-survey with it, and frequency-dependent admittances.
+1. **Surface-impedance boundaries:** done, including the 6.25 cm survey (v3.2). Left to do: frequency-dependent
+   admittances, and keeping the raw impulse archives.
 2. **A (2,4) staggered stencil**, with a G2 order and dispersion check, so top-tier seat rankings converge
    under refinement. Today, 8 points per wavelength gives about 2.6 % phase error.
 3. **ISO 3382 octave-band LF.**

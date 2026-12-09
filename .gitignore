@@ -16,3 +16,4 @@ web3/data/rir/
 results/c3d_*/_conv_tmp/
 milestone/*.zip
 milestone/v3*/
+results/v32_dl/

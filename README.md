@@ -18,8 +18,12 @@ The v1/v2 results page is `web/index.html` (serve with `python -m http.server -d
   (reflection vs (1 − ξ)/(1 + ξ)) all pass.
 - **Calibration on the 20 cm grid.** Volumetric σ stalls at 2.75–3.2 s and gets worse at σ = 8100. The
   impedance model reaches T20 2.24 / 2.20 s (63 / 125 Hz) with ξ_wall = 0.01 and ξ_audience = 0.3.
-- **Status.** The seat ranking on this page still comes from v3.1. The 6.25 cm GPU run with impedance
-  boundaries is next. Details are in `milestone/MILESTONE_v3.md`.
+- **6.25 cm GPU survey (v3.2, now on the page).**
+  - Wall ξ 0.007, audience ξ 0.3. Seat-median T20 is 2.17 / 2.12 s; LF stays at or below 0.92.
+  - Grid convergence improved: score correlation 0.91 (v3.1 0.81) and top-decile overlap 78 % (v3.1 55 %).
+  - The ranking moved against v3.1 (rank correlation 0.58).
+  - Best seats on sale: €130.90 Zaal front L row 9 seat 39; €97.90 Podium L row 14 seat 35.
+  - Details are in `milestone/MILESTONE_v3.md`.
 
 ## v3.1: corrected after review (current result)
 

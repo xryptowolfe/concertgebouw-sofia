@@ -1,0 +1,34 @@
+>> calsurf 0.01 0.3 1.0
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_0890792782 1e4b094 load on device 'cuda:0' took 1819.76 ms  (compiled)
+[12:14:12] groups [1, 4, 6, 8] step 0/21123  2s  eta 38490s
+[12:15:03] groups [1, 4, 6, 8] step 2000/21123  53s  eta 506s
+[12:16:04] groups [1, 4, 6, 8] step 4000/21123  114s  eta 489s
+[12:17:08] groups [1, 4, 6, 8] step 6000/21123  179s  eta 450s
+[12:18:17] groups [1, 4, 6, 8] step 8000/21123  247s  eta 405s
+[12:19:25] groups [1, 4, 6, 8] step 10000/21123  315s  eta 350s
+[12:20:33] groups [1, 4, 6, 8] step 12000/21123  383s  eta 291s
+[12:21:41] groups [1, 4, 6, 8] step 14000/21123  451s  eta 229s
+[12:22:49] groups [1, 4, 6, 8] step 16000/21123  519s  eta 166s
+[12:23:57] groups [1, 4, 6, 8] step 18000/21123  587s  eta 102s
+[12:25:05] groups [1, 4, 6, 8] step 20000/21123  655s  eta 37s
+[12:25:54] setting {"wall": 0.01, "ceiling": 0.01, "audience": 0.3} {'bands': {63: {'T20': 2.2483909746540913, 'EDT': 1.6759936201591352, 'n_fit': 280}, 125: {'T20': 2.1522211810848635, 'EDT': 1.8832897423679555, 'n_fit': 280}, 250: {'T20': 1.938634681647024, 'EDT': 1.8061924008407357, 'n_fit': 280}}, 'wall_s': 702.6115667819977, 'steps': 21123}
+[12:25:59] groups [1, 4, 6, 8] step 0/21123  0s  eta 61s
+[12:26:58] groups [1, 4, 6, 8] step 2000/21123  60s  eta 571s
+[12:28:07] groups [1, 4, 6, 8] step 4000/21123  128s  eta 548s
+[12:29:15] groups [1, 4, 6, 8] step 6000/21123  196s  eta 495s
+[12:30:23] groups [1, 4, 6, 8] step 8000/21123  264s  eta 434s
+[12:31:31] groups [1, 4, 6, 8] step 10000/21123  332s  eta 370s
+[12:32:39] groups [1, 4, 6, 8] step 12000/21123  401s  eta 305s
+[12:33:48] groups [1, 4, 6, 8] step 14000/21123  469s  eta 239s
+[12:34:56] groups [1, 4, 6, 8] step 16000/21123  538s  eta 172s
+[12:36:05] groups [1, 4, 6, 8] step 18000/21123  606s  eta 105s
+[12:37:13] groups [1, 4, 6, 8] step 20000/21123  674s  eta 38s
+[12:38:03] setting {"wall": 0.01, "ceiling": 0.01, "audience": 1.0} {'bands': {63: {'T20': 1.803829794431966, 'EDT': 1.5573901560198102, 'n_fit': 280}, 125: {'T20': 2.1269585399501185, 'EDT': 1.8689282666206362, 'n_fit': 280}, 250: {'T20': 2.019636831316613, 'EDT': 1.7484446067581705, 'n_fit': 280}}, 'wall_s': 721.8721702098846, 'steps': 21123}
+@@DONE@@ {"sigma": 0.0, "surface": {"wall": 0.01, "ceiling": 0.01, "audience": 1.0}, "minutes": 24.01809360186259}
