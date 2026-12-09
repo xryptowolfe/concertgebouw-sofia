@@ -192,6 +192,7 @@ def build(dx, sigma_audience=8.0, sigma_orchestra=None, box=False, surface=None)
         seats, ears, zfl = load_seats()
         occ = np.zeros((nx, ny), bool)
         lay = np.zeros((nx, ny), np.float32)
+        kcap = np.full((nx, ny), nz, np.int32)   # v3.2: highest block cell, at least one free cell under every ear
         ij = np.clip((ears[:, :2] / dx).astype(int), 0, [nx - 1, ny - 1])
         R = max(1, int(round(0.45 / dx)))
         for (i, j), z0 in zip(ij, zfl):
@@ -199,12 +200,14 @@ def build(dx, sigma_audience=8.0, sigma_orchestra=None, box=False, surface=None)
             # v3.1: overlapping patches keep the LOWEST seat floor, so on a sloped bench a neighbour's higher
             # floor can no longer lift the layer over this seat's ear (ear 1.15 m, layer 1.0 m)
             lay[sl] = np.where(occ[sl], np.minimum(lay[sl], z0), z0)
+            kcap[sl] = np.minimum(kcap[sl], int((z0 + EAR) / dx) - 2)
             occ[sl] = True
         L3 = occ[:, :, None] & (Z >= lay[:, :, None]) & (Z < lay[:, :, None] + SEAT_LAYER)
         if surface is None:
             sig[full(L3) & (am > 0)] = sigma_audience
         else:
-            aud = full(L3) & (am > 0)            # seat blocks: solid, absorbing faces
+            kk = np.arange(nz)[None, None, :]
+            aud = full(L3 & (kk <= kcap[:, :, None])) & (am > 0)    # seat blocks: solid, absorbing faces, never touching an ear cell
             am[aud] = 0
         # the orchestra itself (players and chairs) on the stage floor, lighter
         so = (0.5 * sigma_audience if surface is None else 0.0) if sigma_orchestra is None else sigma_orchestra

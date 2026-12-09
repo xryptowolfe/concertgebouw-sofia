@@ -37,7 +37,7 @@ subprocess.run([sys.executable, "-m", "pip", "-q", "install", "warp-lang"], chec
 gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
 DX = "0.0625" if "T4" in gpu else "0.05"
 print("@@GPU@@" + json.dumps({{"gpu": gpu, "dx": DX}}) + "@@END@@")''')
-    code('''env = dict(os.environ, DEVICE="cuda:0", DX=DX, SIGMA="2700", OUT="/content/cg/results/run")   # sigma fixed: the sweep saturates (README)
+    code('''env = dict(os.environ, DEVICE="cuda:0", DX=DX, SURF_WALL="0.01", SURF_AUDS="0.3 1.0", GROUPS=os.environ.get("CG_GROUPS", ""), OUT="/content/cg/results/run")   # v3.2: impedance boundaries, audience admittance calibrated
 os.makedirs("/content/cg/results/run", exist_ok=True)
 subprocess.Popen(f"setsid nohup {sys.executable} scripts/gpu_pipeline.py > /content/cg/results/run/pipeline.log 2>&1 < /dev/null &",
                  shell=True, env=env)
