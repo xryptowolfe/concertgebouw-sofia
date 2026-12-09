@@ -1,0 +1,363 @@
+>> impulse 0
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1760.06 ms  (compiled)
+[06:39:40] groups [0] step 0/12673  2s  eta 22418s
+[06:39:47] groups [0] step 2000/12673  8s  eta 45s
+[06:39:54] groups [0] step 4000/12673  15s  eta 33s
+[06:40:01] groups [0] step 6000/12673  22s  eta 25s
+[06:40:08] groups [0] step 8000/12673  29s  eta 17s
+[06:40:15] groups [0] step 10000/12673  37s  eta 10s
+[06:40:22] groups [0] step 12000/12673  44s  eta 2s
+[06:40:34] saved group 0 (Soloist (violin)) wall 48s fs_out 1029.1
+>> impulse 1
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.20 ms  (cached)
+[06:40:36] groups [1] step 0/12673  0s  eta 99s
+[06:40:43] groups [1] step 2000/12673  7s  eta 37s
+[06:40:51] groups [1] step 4000/12673  14s  eta 31s
+[06:40:58] groups [1] step 6000/12673  22s  eta 24s
+[06:41:06] groups [1] step 8000/12673  29s  eta 17s
+[06:41:13] groups [1] step 10000/12673  37s  eta 10s
+[06:41:21] groups [1] step 12000/12673  45s  eta 3s
+[06:41:32] saved group 1 (Violins I) wall 49s fs_out 1029.1
+>> impulse 2
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.55 ms  (cached)
+[06:41:36] groups [2] step 0/12673  0s  eta 64s
+[06:41:43] groups [2] step 2000/12673  7s  eta 38s
+[06:41:52] groups [2] step 4000/12673  16s  eta 35s
+[06:42:01] groups [2] step 6000/12673  25s  eta 28s
+[06:42:09] groups [2] step 8000/12673  33s  eta 19s
+[06:42:17] groups [2] step 10000/12673  41s  eta 11s
+[06:42:25] groups [2] step 12000/12673  49s  eta 3s
+[06:42:35] saved group 2 (Violins II) wall 53s fs_out 1029.1
+>> impulse 3
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.09 ms  (cached)
+[06:42:38] groups [3] step 0/12673  0s  eta 43s
+[06:42:45] groups [3] step 2000/12673  7s  eta 36s
+[06:42:53] groups [3] step 4000/12673  15s  eta 31s
+[06:43:01] groups [3] step 6000/12673  23s  eta 25s
+[06:43:10] groups [3] step 8000/12673  31s  eta 18s
+[06:43:19] groups [3] step 10000/12673  41s  eta 11s
+[06:43:27] groups [3] step 12000/12673  49s  eta 3s
+[06:43:38] saved group 3 (Violas) wall 53s fs_out 1029.1
+>> impulse 4
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.41 ms  (cached)
+[06:43:41] groups [4] step 0/12673  0s  eta 59s
+[06:43:48] groups [4] step 2000/12673  7s  eta 36s
+[06:43:55] groups [4] step 4000/12673  15s  eta 31s
+[06:44:04] groups [4] step 6000/12673  23s  eta 25s
+[06:44:12] groups [4] step 8000/12673  31s  eta 18s
+[06:44:21] groups [4] step 10000/12673  40s  eta 11s
+[06:44:30] groups [4] step 12000/12673  49s  eta 3s
+[06:44:40] saved group 4 (Cellos) wall 53s fs_out 1029.1
+>> impulse 5
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.10 ms  (cached)
+[06:44:43] groups [5] step 0/12673  0s  eta 41s
+[06:44:50] groups [5] step 2000/12673  7s  eta 36s
+[06:44:57] groups [5] step 4000/12673  15s  eta 31s
+[06:45:06] groups [5] step 6000/12673  23s  eta 25s
+[06:45:14] groups [5] step 8000/12673  31s  eta 18s
+[06:45:23] groups [5] step 10000/12673  40s  eta 11s
+[06:45:32] groups [5] step 12000/12673  49s  eta 3s
+[06:45:42] saved group 5 (Double basses) wall 53s fs_out 1029.1
+>> impulse 6
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.07 ms  (cached)
+[06:45:45] groups [6] step 0/12673  0s  eta 43s
+[06:45:52] groups [6] step 2000/12673  7s  eta 36s
+[06:46:00] groups [6] step 4000/12673  15s  eta 32s
+[06:46:08] groups [6] step 6000/12673  23s  eta 25s
+[06:46:17] groups [6] step 8000/12673  32s  eta 18s
+[06:46:26] groups [6] step 10000/12673  40s  eta 11s
+[06:46:34] groups [6] step 12000/12673  49s  eta 3s
+[06:46:44] saved group 6 (Woodwinds) wall 53s fs_out 1029.1
+>> impulse 7
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.48 ms  (cached)
+[06:46:48] groups [7] step 0/12673  0s  eta 62s
+[06:46:54] groups [7] step 2000/12673  7s  eta 36s
+[06:47:02] groups [7] step 4000/12673  15s  eta 32s
+[06:47:10] groups [7] step 6000/12673  23s  eta 25s
+[06:47:19] groups [7] step 8000/12673  31s  eta 18s
+[06:47:28] groups [7] step 10000/12673  41s  eta 11s
+[06:47:37] groups [7] step 12000/12673  49s  eta 3s
+[06:47:47] saved group 7 (Brass) wall 53s fs_out 1029.1
+>> impulse 8
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.09 ms  (cached)
+[06:47:50] groups [8] step 0/12673  0s  eta 99s
+[06:47:57] groups [8] step 2000/12673  7s  eta 38s
+[06:48:05] groups [8] step 4000/12673  15s  eta 33s
+[06:48:13] groups [8] step 6000/12673  23s  eta 26s
+[06:48:22] groups [8] step 8000/12673  32s  eta 19s
+[06:48:31] groups [8] step 10000/12673  41s  eta 11s
+[06:48:39] groups [8] step 12000/12673  49s  eta 3s
+[06:48:51] saved group 8 (Timpani) wall 54s fs_out 1029.1
+@@DONE@@ {"sigma": 2700.0, "minutes": 9.268514283498128}
+>> impulse 0
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.22 ms  (cached)
+[06:48:55] groups [0] step 0/25347  0s  eta 1138s
+[06:50:04] groups [0] step 2000/25347  68s  eta 795s
+[06:51:05] groups [0] step 4000/25347  129s  eta 689s
+[06:52:12] groups [0] step 6000/25347  196s  eta 632s
+[06:53:19] groups [0] step 8000/25347  263s  eta 571s
+[06:54:26] groups [0] step 10000/25347  331s  eta 508s
+[06:55:33] groups [0] step 12000/25347  398s  eta 443s
+[06:56:40] groups [0] step 14000/25347  465s  eta 377s
+[06:57:47] groups [0] step 16000/25347  531s  eta 310s
+[06:58:54] groups [0] step 18000/25347  598s  eta 244s
+[07:00:00] groups [0] step 20000/25347  665s  eta 178s
+[07:01:07] groups [0] step 22000/25347  731s  eta 111s
+[07:02:14] groups [0] step 24000/25347  798s  eta 45s
+[07:03:26] saved group 0 (Soloist (violin)) wall 853s fs_out 2058.2
+>> impulse 1
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 0.99 ms  (cached)
+[07:03:31] groups [1] step 0/25347  0s  eta 1096s
+[07:04:38] groups [1] step 2000/25347  68s  eta 791s
+[07:05:39] groups [1] step 4000/25347  129s  eta 687s
+[07:06:47] groups [1] step 6000/25347  196s  eta 632s
+[07:07:54] groups [1] step 8000/25347  263s  eta 570s
+[07:09:01] groups [1] step 10000/25347  330s  eta 507s
+[07:10:08] groups [1] step 12000/25347  398s  eta 442s
+[07:11:16] groups [1] step 14000/25347  465s  eta 377s
+[07:12:23] groups [1] step 16000/25347  532s  eta 311s
+[07:13:30] groups [1] step 18000/25347  600s  eta 245s
+[07:14:38] groups [1] step 20000/25347  667s  eta 178s
+[07:15:45] groups [1] step 22000/25347  734s  eta 112s
+[07:16:52] groups [1] step 24000/25347  801s  eta 45s
+[07:18:02] saved group 1 (Violins I) wall 856s fs_out 2058.2
+>> impulse 2
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.08 ms  (cached)
+[07:18:07] groups [2] step 0/25347  0s  eta 95s
+[07:19:06] groups [2] step 2000/25347  59s  eta 692s
+[07:20:14] groups [2] step 4000/25347  127s  eta 677s
+[07:21:21] groups [2] step 6000/25347  194s  eta 626s
+[07:22:28] groups [2] step 8000/25347  261s  eta 567s
+[07:23:36] groups [2] step 10000/25347  329s  eta 505s
+[07:24:44] groups [2] step 12000/25347  397s  eta 441s
+[07:25:51] groups [2] step 14000/25347  464s  eta 376s
+[07:26:59] groups [2] step 16000/25347  532s  eta 311s
+[07:28:06] groups [2] step 18000/25347  599s  eta 245s
+[07:29:14] groups [2] step 20000/25347  667s  eta 178s
+[07:30:21] groups [2] step 22000/25347  734s  eta 112s
+[07:31:29] groups [2] step 24000/25347  802s  eta 45s
+[07:32:35] saved group 2 (Violins II) wall 856s fs_out 2058.2
+>> impulse 3
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.03 ms  (cached)
+[07:32:39] groups [3] step 0/25347  0s  eta 82s
+[07:33:39] groups [3] step 2000/25347  59s  eta 693s
+[07:34:46] groups [3] step 4000/25347  127s  eta 677s
+[07:35:54] groups [3] step 6000/25347  194s  eta 626s
+[07:37:01] groups [3] step 8000/25347  261s  eta 566s
+[07:38:08] groups [3] step 10000/25347  328s  eta 503s
+[07:39:15] groups [3] step 12000/25347  395s  eta 440s
+[07:40:22] groups [3] step 14000/25347  463s  eta 375s
+[07:41:29] groups [3] step 16000/25347  530s  eta 310s
+[07:42:37] groups [3] step 18000/25347  597s  eta 244s
+[07:43:44] groups [3] step 20000/25347  665s  eta 178s
+[07:44:52] groups [3] step 22000/25347  732s  eta 111s
+[07:45:59] groups [3] step 24000/25347  799s  eta 45s
+[07:47:06] saved group 3 (Violas) wall 854s fs_out 2058.2
+>> impulse 4
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.14 ms  (cached)
+[07:47:11] groups [4] step 0/25347  0s  eta 85s
+[07:48:10] groups [4] step 2000/25347  59s  eta 693s
+[07:49:18] groups [4] step 4000/25347  127s  eta 677s
+[07:50:25] groups [4] step 6000/25347  194s  eta 626s
+[07:51:32] groups [4] step 8000/25347  261s  eta 566s
+[07:52:40] groups [4] step 10000/25347  329s  eta 505s
+[07:53:46] groups [4] step 12000/25347  396s  eta 440s
+[07:54:53] groups [4] step 14000/25347  462s  eta 375s
+[07:56:00] groups [4] step 16000/25347  529s  eta 309s
+[07:57:07] groups [4] step 18000/25347  597s  eta 243s
+[07:58:14] groups [4] step 20000/25347  664s  eta 177s
+[07:59:22] groups [4] step 22000/25347  731s  eta 111s
+[08:00:29] groups [4] step 24000/25347  798s  eta 45s
+[08:01:36] saved group 4 (Cellos) wall 853s fs_out 2058.2
+>> impulse 5
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.24 ms  (cached)
+[08:01:40] groups [5] step 0/25347  0s  eta 89s
+[08:02:40] groups [5] step 2000/25347  59s  eta 694s
+[08:03:47] groups [5] step 4000/25347  127s  eta 678s
+[08:04:55] groups [5] step 6000/25347  194s  eta 627s
+[08:06:02] groups [5] step 8000/25347  261s  eta 567s
+[08:07:10] groups [5] step 10000/25347  329s  eta 505s
+[08:08:18] groups [5] step 12000/25347  397s  eta 442s
+[08:09:25] groups [5] step 14000/25347  465s  eta 377s
+[08:10:32] groups [5] step 16000/25347  532s  eta 310s
+[08:11:39] groups [5] step 18000/25347  598s  eta 244s
+[08:12:46] groups [5] step 20000/25347  665s  eta 178s
+[08:13:53] groups [5] step 22000/25347  733s  eta 111s
+[08:15:00] groups [5] step 24000/25347  800s  eta 45s
+[08:16:07] saved group 5 (Double basses) wall 854s fs_out 2058.2
+>> impulse 6
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.31 ms  (cached)
+[08:16:12] groups [6] step 0/25347  0s  eta 86s
+[08:17:11] groups [6] step 2000/25347  59s  eta 693s
+[08:18:19] groups [6] step 4000/25347  127s  eta 677s
+[08:19:26] groups [6] step 6000/25347  194s  eta 626s
+[08:20:33] groups [6] step 8000/25347  261s  eta 566s
+[08:21:41] groups [6] step 10000/25347  329s  eta 505s
+[08:22:48] groups [6] step 12000/25347  396s  eta 441s
+[08:23:56] groups [6] step 14000/25347  464s  eta 376s
+[08:25:03] groups [6] step 16000/25347  531s  eta 310s
+[08:26:10] groups [6] step 18000/25347  598s  eta 244s
+[08:27:16] groups [6] step 20000/25347  665s  eta 178s
+[08:28:23] groups [6] step 22000/25347  732s  eta 111s
+[08:29:30] groups [6] step 24000/25347  799s  eta 45s
+[08:30:37] saved group 6 (Woodwinds) wall 854s fs_out 2058.2
+>> impulse 7
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.24 ms  (cached)
+[08:30:42] groups [7] step 0/25347  0s  eta 88s
+[08:31:41] groups [7] step 2000/25347  59s  eta 691s
+[08:32:48] groups [7] step 4000/25347  127s  eta 676s
+[08:33:55] groups [7] step 6000/25347  194s  eta 625s
+[08:35:03] groups [7] step 8000/25347  261s  eta 566s
+[08:36:10] groups [7] step 10000/25347  329s  eta 504s
+[08:37:18] groups [7] step 12000/25347  397s  eta 441s
+[08:38:26] groups [7] step 14000/25347  464s  eta 376s
+[08:39:33] groups [7] step 16000/25347  532s  eta 311s
+[08:40:41] groups [7] step 18000/25347  599s  eta 245s
+[08:41:48] groups [7] step 20000/25347  666s  eta 178s
+[08:42:55] groups [7] step 22000/25347  734s  eta 112s
+[08:44:02] groups [7] step 24000/25347  801s  eta 45s
+[08:45:09] saved group 7 (Brass) wall 855s fs_out 2058.2
+>> impulse 8
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module acoustic3d_f32_f4f91807ac 5060a21 load on device 'cuda:0' took 1.09 ms  (cached)
+[08:45:14] groups [8] step 0/25347  0s  eta 1260s
+[08:46:21] groups [8] step 2000/25347  67s  eta 787s
+[08:47:22] groups [8] step 4000/25347  128s  eta 685s
+[08:48:29] groups [8] step 6000/25347  196s  eta 631s
+[08:49:36] groups [8] step 8000/25347  263s  eta 570s
+[08:50:44] groups [8] step 10000/25347  331s  eta 507s
+[08:51:52] groups [8] step 12000/25347  399s  eta 443s
+[08:53:00] groups [8] step 14000/25347  466s  eta 378s
+[08:54:07] groups [8] step 16000/25347  534s  eta 312s
+[08:55:15] groups [8] step 18000/25347  601s  eta 245s
+[08:56:22] groups [8] step 20000/25347  669s  eta 179s
+[08:57:30] groups [8] step 22000/25347  736s  eta 112s
+[08:58:37] groups [8] step 24000/25347  804s  eta 45s
+[08:59:48] saved group 8 (Timpani) wall 858s fs_out 2058.2
+@@DONE@@ {"sigma": 2700.0, "minutes": 130.94472993612288}
+@@CHAIN_END@@

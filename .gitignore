@@ -11,10 +11,10 @@ data/tickets/selector_*.html
 results/c3d_*/*.npz
 results/c3d_*/*.log
 results/old/
-web3/data/rir/
 *.npz
 results/c3d_*/_conv_tmp/
 milestone/*.zip
-milestone/v3*/
+milestone/v3*/code/
+milestone/v3*/site/
 results/v32_dl/
 data/*.zip

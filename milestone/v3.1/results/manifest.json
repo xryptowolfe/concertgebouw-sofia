@@ -1,0 +1,23 @@
+{
+ "dx": 0.0625,
+ "target_T30": 2.2,
+ "started": 1796798932.0878646,
+ "stage": "done",
+ "calibration": "given",
+ "sigma": 2700.0,
+ "done": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "finished": 1796806788.7716608,
+ "device": "Tesla T4 (Colab), Warp 1.20",
+ "version": "v3.1",
+ "note": "v3.1 geometry (seat-layer floors, orchestra layer off the podium benches, basses on the orchestra floor) and vx/vy/vz receivers; sigma fixed at 2700 from the v3 sweep (calibrate_*.json, run on v3 geometry with 1.6 s records, which biased its T20 low)"
+}

@@ -245,6 +245,23 @@ Planned for v4, in priority order:
 6. **GPU housekeeping:** a uint8 air mask, all 9 groups in one process, and differentiable calibration of the
    wall, ceiling and audience admittances.
 
+## Film (v3.2)
+
+`video/hunting_the_best_ticket_v32.mp4` (110 s, 1280 x 720, made by `scripts/make_video.py`) tells the study
+in seven scenes. Everything in it is simulation output from the v3.2 run:
+
+- **Wavefronts:** the stored ear-height plan and long-section pressure slices of the soloist and timpani
+  impulses (`impulse_0.npz` and `impulse_8.npz`), slowed down about 30 times. The click heard over them is
+  the simulated impulse response at the best seat.
+- **Score map:** all 1,954 seats coloured by score percentile.
+- **Listening:** the dry stems, then the Allegretto sketch from the best seat, the worst seat and the €59
+  seat, then the violin line from the best seat and from Podium L row 14. All seat clips share one gain, so
+  the level differences are the hall's.
+- **Verdict:** the best seat on sale per price zone, the gates, and the limits.
+
+The music is the project's own synthesised sketch (`sofia_acoustics/programme.py`), not a recording. A smaller
+web copy is embedded in the results page (`web3/film.mp4`).
+
 ## Bundle contents
 
 | File | What |
@@ -252,6 +269,6 @@ Planned for v4, in priority order:
 | `seats.csv` | Every seat: location, zone, price, availability, score, percentile, all metrics per programme |
 | `best_per_budget.csv` | Best seat and best seat on sale per price zone |
 | `results/` | verdict.json, manifest, calibration sweep, convergence check, logs |
-| `site/` | The published page; serve with `python -m http.server -d site` |
+| `site/` | The published page with the film; serve with `python -m http.server -d site` |
 | `code/` | Solver package, scripts, Colab notebook, seat data |
 | `SHA256SUMS` | Checksums of the bundle and of the impulse-response archives, which are kept out of the bundle |

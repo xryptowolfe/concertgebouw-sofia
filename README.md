@@ -7,7 +7,15 @@ The subject is low-frequency sound in a plan model of the Grote Zaal of Amsterda
 
 **Headline study: _Hunting the best ticket via Physics_** — every one of the 1,954 real seats for Mäkelä / Batiashvili (27–28 Jan 2027), simulated in 3-D on a GPU, with real prices; [tickets](https://tix.concertgebouworkest.nl/en/buyingflow/tickets/51859/111543/).
 
-The v1/v2 results page is `web/index.html` (serve with `python -m http.server -d web`); the v3 ticket study is `web3/index.html`.
+## Share links
+
+* Results page: https://xryptowolfe.github.io/concertgebouw-sofia/ (the v3.2 ticket study, with the film)
+* Repository: https://github.com/xryptowolfe/concertgebouw-sofia
+* Film and milestone bundle: https://github.com/xryptowolfe/concertgebouw-sofia/releases/tag/film-v32
+  (`hunting_the_best_ticket_v32.mp4`, full quality, and `v3.2.zip`, the frozen v3.2 bundle)
+
+The v1/v2 results page is `web/index.html` (serve with `python -m http.server -d web`); the v3 ticket study is `web3/index.html`, deployed to GitHub Pages by `.github/workflows/pages.yml`.
+The film is made by `python scripts/make_video.py results/c3d_v32_dx0.0625 video/hunting_the_best_ticket_v32.mp4`.
 
 ## v3.2 prototype: impedance boundaries (Dec 2026)
 

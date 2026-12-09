@@ -1,0 +1,6 @@
+zone,price_eur,seats,on_sale,best_seat,best_percentile,best_on_sale,best_on_sale_percentile,zone_median_score
+2,174.9,494,59,Rear balcony L row 1 seat 71,97.7,Zaal front R row 18 seat 16,93.3,-0.238
+3,130.9,794,241,Zaal front L row 10 seat 39,100.0,Zaal front L row 9 seat 39,99.8,0.456
+4,97.9,399,63,Podium L row 14 seat 35,96.8,Podium L row 14 seat 35,96.8,-0.488
+5,59.0,118,1,Zaal front L row 0 seat 113,98.4,Zaal rear L row 30 seat 38,19.5,-0.896
+6,29.0,149,0,Zaal front L row 0 seat 117,97.2,,,-1.046
