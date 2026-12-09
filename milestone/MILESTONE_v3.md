@@ -115,9 +115,69 @@ Done:
 - Seat audio decodes in every browser: the RIRs were 2,058 Hz WAVs, below the 3 kHz minimum browsers decode,
   and are now written at 8 kHz.
 
+### v3.2 prototype: surface-impedance boundaries (done, CPU-verified; not yet used for the seat ranking)
+
+**What changed**
+- **One SymPy term.** `dsl3.py` adds `-rho c^2 beta p` to dp/dt, where beta = Σ_f Y_f / dx over each air cell's
+  closed faces. This replaces the rigid v·n = 0 on those faces with v·n = Y p.
+- **Same lowering, no hand-written stencil.** `lower3.py` passes the term through the same Crank–Nicolson split
+  it already uses for sigma, so neither the stencil nor the source coefficient dt / (1 + rho c^2 beta dt / 2) is
+  hand-coded.
+- **Hall model.** `hall3.build(surface={wall, ceiling, audience})` makes the seated audience solid 1 m blocks
+  with absorbing faces. No damping touches the air, and at 6.25 cm no ear cell touches an absorbing face
+  (checked: 0 of 1,954).
+- **Backward compatible.** `surface=None` gives the v3.1 model, with G3 identical to the last digit.
+- **Cost:** one extra float32 grid, 343 MB on the GPU at 6.25 cm.
+
+**New gates (`results/gates3.json`, all PASS)**
+
+| Gate | Check | Result |
+|---|---|---|
+| G0b | Energy identity with the boundary term; the term equals the face flux Y p² | exact (SymPy) |
+| G3b | Reciprocity with impedance walls and seat blocks, f64 | 4.2e-15 |
+| G4 | Discrete energy balance every step: E(n+1) − E(n) = −dt Σ beta p̄² dV, real hall, 1,500 steps | residual 2.4e-16 (f64), 2.7e-8 (f32); energy never rises |
+| G5 | Normal-incidence reflection in a duct vs R = (1 − ξ)/(1 + ξ), ξ = 0 … 4 | error ≤ 4e-4 at 2.5 cm, falling 4× per halving where R ≠ 0 |
+
+G5 limitation: the impedance acts on the cell next to the face, half a cell from it. So the complex R has an
+O(k dx) error, visible at the matched point (ξ = 1):
+
+| Points per wavelength | 32 | 16 | 8 |
+|---|---|---|---|
+| \|R\| at ξ = 1 | 0.05 | 0.10 | 0.20 |
+
+For low-loss walls (ξ = 0.05) the error stays below 0.01, even at 8 points per wavelength.
+
+The old gates G0, G1 and G3 pass unchanged. G2 at 0.5 m still fails exactly as in v3.1 (spurious peak at
+19.44 Hz; it passes at 0.25 m).
+
+**Calibration on the 20 cm grid** (CPU, 2 s records, median over 280 seats, stage-wide source; only the 63 and
+125 Hz octaves fit below fmax = 214 Hz):
+
+| Absorption model | T20 63 Hz | T20 125 Hz |
+|---|---|---|
+| volumetric σ = 900 /s (v3.1 model) | 2.84 s | 3.21 s |
+| volumetric σ = 2700 /s | 2.75 s | 2.99 s |
+| volumetric σ = 8100 /s | **3.04 s** | **3.15 s** (more drag, *less* absorption) |
+| impedance, ξ_wall 0.005, ξ_aud 0.3 | 2.79 s | 2.86 s |
+| impedance, ξ_wall 0.005, ξ_aud 1.0 | 2.27 s | 2.63 s |
+| impedance, ξ_wall 0.01, ξ_aud 0.3 | **2.24 s** | **2.20 s** |
+| impedance, ξ_wall 0.01, ξ_aud 1.0 | 1.73 s | 2.08 s |
+
+- The volumetric drag saturates and then reverses, as the Sofia-team review predicted (the slab impedance grows
+  as √(σ/ω)).
+- The impedance model brackets the published 2.2 s and hits it at ξ_wall = 0.01 (random-incidence α ≈ 0.07)
+  and ξ_aud = 0.3 (α ≈ 0.84).
+
+**Not done yet**
+- The mid-band (500 Hz) check, which needs the 6.25 cm GPU run (`SURFACE='{"wall":0.01,"ceiling":0.01,"audience":0.3}'`
+  passes through `gpu_pipeline.py` unchanged).
+- The re-survey of all seats.
+- Frequency-dependent admittances. ξ is real (frequency-independent) here, and a real hall's audience
+  absorbs more at mid frequencies than at 63 Hz.
+
 Planned for v4, in priority order:
-1. **Surface-impedance boundaries** (v·n = p/Z on wall, ceiling and audience faces, Crank–Nicolson in
-   `dsl3.py` / `lower3.py`). This replaces the saturating volumetric audience drag, so T20 can reach 2.2 s.
+1. **Surface-impedance boundaries:** the prototype above is done. Left to do: the 6.25 cm GPU calibration, a
+   seat re-survey with it, and frequency-dependent admittances.
 2. **A (2,4) staggered stencil**, with a G2 order and dispersion check, so top-tier seat rankings converge
    under refinement. Today, 8 points per wavelength gives about 2.6 % phase error.
 3. **ISO 3382 octave-band LF.**

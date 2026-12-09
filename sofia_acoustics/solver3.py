@@ -21,6 +21,7 @@ class Acoustic3D:
         self.args = (self.T(RHO), self.T(C), self.T(self.dt), self.T(grid.dx))
         a = self.arr
         self.am, self.sig = a(grid.am), a(grid.sig)
+        self.bt = a(grid.beta if getattr(grid, 'beta', None) is not None else np.zeros_like(grid.am))
         g = grid
         self.p = self.zeros((g.nx, g.ny, g.nz))
         self.vx = self.zeros((g.nx + 1, g.ny, g.nz))
@@ -61,9 +62,9 @@ class Acoustic3D:
     def step(self, amp=None, n=0):
         g, dev = self.g, self.dev
         wp.launch(self.k.step_v, (g.nx + 1, g.ny + 1, g.nz + 1), [self.p, self.vx, self.vy, self.vz, self.am, self.sig, *self.args], device=dev)
-        wp.launch(self.k.step_p, (g.nx, g.ny, g.nz), [self.vx, self.vy, self.vz, self.p, self.am, *self.args], device=dev)
+        wp.launch(self.k.step_p, (g.nx, g.ny, g.nz), [self.vx, self.vy, self.vz, self.p, self.am, self.bt, *self.args], device=dev)
         if amp is not None:
-            wp.launch(self.k.inject, self.nsrc_cells, [self.p, *self.src, amp, n, *self.args], device=dev)
+            wp.launch(self.k.inject, self.nsrc_cells, [self.p, self.bt, *self.src, amp, n, *self.args], device=dev)
 
     def record(self, rp, rv, n):
         """rp: pressure (n, nrcv); rv: (rvx, rvy, rvz), cell-centred particle velocity at each receiver."""

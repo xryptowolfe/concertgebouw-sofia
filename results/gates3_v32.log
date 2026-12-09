@@ -1,0 +1,21 @@
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/q1/Library/Caches/warp/1.20.0
+g0 PASS {} {} None
+g0b PASS {} {} None
+/Users/q1/Desktop/desktop/batlas/annex/concertgebouw-sofia/sofia_acoustics/verify3.py:59: RuntimeWarning: overflow encountered in square
+  Ee.append((n, float((P ** 2).sum() / (2 * 1.2 * C ** 2) + 0.5 * 1.2 * sum((f.numpy() ** 2).sum() for f in vo))))
+/Users/q1/Desktop/desktop/batlas/annex/concertgebouw-sofia/.venv/lib/python3.13/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: overflow encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+Module acoustic3d_f64_32505b61c7 94b65ba load on device 'cpu' took 18.74 ms  (cached)
+Module acoustic3d_f32_0890792782 6952c29 load on device 'cpu' took 1.24 ms  (cached)
+g1 PASS {'wall_s': 35.7} {'f64': 5.795364188543317e-14, 'f32': 8.81016892340103e-06} inf
+g2 FAIL {'max_err_hz': 0.05081919312930694, 'n_peaks': 31, 'n_resolvable': 24, 'n_found': 24, 'spurious': [19.437817170507056], 'observed_orders': [2.0000511694168845, 2.00115133765605], 'wall_s': 463.4} {} None
+g3 PASS {'rel_err': 2.467171954898834e-15, 'wall_s': 12.5} {} None
+g3b PASS {'rel_err': 4.153473969472951e-15, 'wall_s': 13.2} {} None
+g4 PASS {'wall_s': 17.9} {} None
+g5 PASS {'wall_s': 9.3} {} None
+EXIT 0

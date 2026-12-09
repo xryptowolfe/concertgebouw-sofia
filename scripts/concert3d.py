@@ -1,6 +1,7 @@
 """The 27/28 Jan 2027 concert, simulated in 3-D at every ticketed seat.
 
   concert3d.py calibrate S1 S2 ...   bare-hall decay with the audience damping set to each S (1/s); prints T30 per band
+  concert3d.py calsurf XW XA [XA ...] (v3.2) same, with impedance boundaries: wall/ceiling xi = XW, audience xi = XA
   concert3d.py impulse G [G ...]     impulse response of instrument group G at all 1,954 seats (+ wavefront slices)
 
 Environment: DX (m, default 0.25), DEVICE (cpu | cuda:0), SIGMA (audience damping, 1/s), RIR_S (s, default 2.4),
@@ -65,8 +66,12 @@ def octave_t30(h, fs, bands):
     return out
 
 
-def setup(sigma):
-    g = hall3.build(DX, sigma_audience=sigma)
+SURFACE = json.loads(os.environ["SURFACE"]) if os.environ.get("SURFACE") else None   # v3.2: {"wall":..,"ceiling":..,"audience":..}
+
+
+def setup(sigma, surface=None):
+    surface = surface or SURFACE
+    g = hall3.build(DX, sigma_audience=sigma, surface=surface)
     s = solver3.Acoustic3D(g, device=DEV)
     seats, ears, _ = hall3.load_seats()
     s.set_receivers(g.cell(ears))
@@ -107,11 +112,11 @@ def resample_out(x, dt, fs_out):
     return y, fr.numerator / fr.denominator / dt
 
 
-def calibrate(sigmas):
+def calibrate(sigmas, surfaces=None):
     os.makedirs(OUT, exist_ok=True)
     res = {}
-    for sgm in sigmas:
-        g, s, seats, ears = setup(sgm)
+    for q, sgm in enumerate(sigmas):
+        g, s, seats, ears = setup(sgm, surfaces[q] if surfaces else None)
         n = int(min(RIR_S, 2.0) / s.dt)
         pulse = signals.training_pulse(n, s.dt, 40.0, FMAX, t0=T_PULSE)
         # a spread of orchestra groups fired together: a broad, stage-wide source
@@ -120,9 +125,11 @@ def calibrate(sigmas):
         sub = np.arange(0, s.nrcv, 7)
         h = rp[tp:, sub].astype(np.float64)
         bands = [f for f in (63, 125, 250, 500, 1000) if f * math.sqrt(2) < FMAX]
-        res[str(sgm)] = {"bands": octave_t30(h, 1 / s.dt, bands), "wall_s": wall, "steps": n}
-        log("sigma", sgm, res[str(sgm)])
-    json.dump({"dx": DX, "fmax": FMAX, "results": res}, open(os.path.join(OUT, f"calibrate_{'_'.join(map(str, sigmas))}.json"), "w"), indent=1)
+        key = json.dumps(surfaces[q]) if surfaces else str(sgm)
+        res[key] = {"bands": octave_t30(h, 1 / s.dt, bands), "wall_s": wall, "steps": n}
+        log("setting", key, res[key])
+    tag = "surf_" + "_".join(f"w{v['wall']}a{v['audience']}" for v in surfaces) if surfaces else "_".join(map(str, sigmas))
+    json.dump({"dx": DX, "fmax": FMAX, "surfaces": surfaces, "results": res}, open(os.path.join(OUT, f"calibrate_{tag}.json"), "w"), indent=1)
 
 
 def impulse(groups):
@@ -150,7 +157,7 @@ def impulse(groups):
                      "am_section": g.am[:, int(hall3.ORCH[0][0][1] / g.dx), :]}
         np.savez_compressed(os.path.join(OUT, f"impulse_{k}.npz"), p=(P / sc).astype(np.float16), vx=(V[:, :, 0] / sc).astype(np.float16), vy=(Vy / sc).astype(np.float16), vz=(V[:, :, 2] / sc).astype(np.float16),
                             scale=sc, fs=fs_o, dt_sim=s.dt, pulse=pulse_o[:, 0].astype(np.float32), t_pulse=T_PULSE,
-                            dx=DX, fmax=FMAX, sigma=sigma, group=k, wall_s=wall, steps=n, cells=g.nx * g.ny * g.nz,
+                            dx=DX, fmax=FMAX, sigma=sigma, surface=json.dumps(SURFACE), group=k, wall_s=wall, steps=n, cells=g.nx * g.ny * g.nz,
                             device=DEV, **extra)
         log(f"saved group {k} ({hall3.GROUPS[k]}) wall {wall:.0f}s fs_out {fs_o:.1f}")
 
@@ -159,5 +166,9 @@ if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "calibrate":
         calibrate([float(v) for v in sys.argv[2:]])
+    elif mode == "calsurf":
+        xw = float(sys.argv[2])
+        xa = [float(v) for v in sys.argv[3:]]
+        calibrate([0.0] * len(xa), [{"wall": xw, "ceiling": xw, "audience": a} for a in xa])
     else:
         impulse([int(v) for v in sys.argv[2:]])

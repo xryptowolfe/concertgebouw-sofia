@@ -4,7 +4,8 @@ p[i,j,k] at cell centres, vx at x-faces (i, j+1/2, k+1/2), vy at y-faces, vz at 
 when both neighbouring cells are air; closed faces are rigid walls (v.n = 0). Damping is stored per cell
 and averaged onto faces. Derivatives become centred two-point differences, damping is split out
 symbolically and treated with Crank-Nicolson, and the source-injection coefficient d p_new / d S is taken
-from the same SymPy update rule. Memory per cell: p, vx, vy, vz, air mask, damping (6 numbers).
+from the same SymPy update rule. The boundary-impedance term beta p (dsl3) is linear in p, so the same
+split gives it a Crank-Nicolson treatment. Memory per cell: p, vx, vy, vz, air mask, damping, beta (7 numbers).
 """
 import hashlib
 import importlib.util
@@ -72,7 +73,7 @@ def _code(expr, T, rename):
 def generate_source(precision="f32"):
     T = "wp.float64" if precision == "f64" else "wp.float32"
     rules = {f.func.__name__: update_rule(f, rhs) for f, rhs in dsl3.EQUATIONS.items()}
-    coef_S = sp.simplify(sp.diff(rules["p"], dsl3.S))          # = dt for this system
+    coef_S = sp.simplify(sp.diff(rules["p"], dsl3.S))          # = dt / (1 + rho c^2 beta dt / 2)
     ex = {k: _code(rules[k].subs(dsl3.S, 0), T, {}) for k in rules}
     cS = _code(coef_S, T, {})
     A3, A2, A1 = (f"wp.array{n}d(dtype={T})" for n in (3, 2, 1))
@@ -106,18 +107,20 @@ def step_v(p: {A3}, vx: {A3}, vy: {A3}, vz: {A3}, am: {A3}, sgc: {A3}, rho: {T},
 {face["vx"]}{face["vy"]}{face["vz"]}
 
 @wp.kernel
-def step_p(vx: {A3}, vy: {A3}, vz: {A3}, p: {A3}, am: {A3}, rho: {T}, c: {T}, dt: {T}, dx: {T}):
+def step_p(vx: {A3}, vy: {A3}, vz: {A3}, p: {A3}, am: {A3}, bt: {A3}, rho: {T}, c: {T}, dt: {T}, dx: {T}):
     i, j, k = wp.tid()
     val = {T}(0.0)
     if am[i, j, k] > {T}(0.0):
+        beta = bt[i, j, k]
         val = {ex["p"]}
     p[i, j, k] = val
 
 
 @wp.kernel
-def inject(p: {A3}, si: {I1}, sj: {I1}, sk: {I1}, sw: {A1}, sid: {I1}, amp: {A2}, n: int,
+def inject(p: {A3}, bt: {A3}, si: {I1}, sj: {I1}, sk: {I1}, sw: {A1}, sid: {I1}, amp: {A2}, n: int,
            rho: {T}, c: {T}, dt: {T}, dx: {T}):
     q = wp.tid()
+    beta = bt[si[q], sj[q], sk[q]]
     wp.atomic_add(p, si[q], sj[q], sk[q], {cS} * amp[n, sid[q]] * sw[q])
 
 

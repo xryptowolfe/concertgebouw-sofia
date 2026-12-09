@@ -23,10 +23,12 @@ def clean(o):
 
 if __name__ == "__main__":
     res = {}
-    for k, f in (("g0", verify3.g0_symbolic), ("g1", verify3.g1_energy), ("g2", verify3.g2_modes), ("g3", verify3.g3_reciprocity)):
+    for k, f in (("g0", verify3.g0_symbolic), ("g0b", verify3.g0b_boundary_symbolic), ("g1", verify3.g1_energy), ("g2", verify3.g2_modes),
+                 ("g3", verify3.g3_reciprocity), ("g3b", verify3.g3b_reciprocity_impedance), ("g4", verify3.g4_impedance_energy),
+                 ("g5", verify3.g5_reflection)):
         res[k] = f()
         r = res[k]
-        print(k, r["status"], {kk: r[kk] for kk in ("max_err_hz", "n_peaks", "n_resolvable", "n_found", "spurious", "observed_orders", "rel_err", "wall_s") if kk in r},
+        print(k, r["status"], {kk: r[kk] for kk in ("max_err_hz", "n_peaks", "n_resolvable", "n_found", "spurious", "observed_orders", "rel_err", "max_balance_residual", "wall_s") if kk in r},
               {p: r["leapfrog"][p]["max_rel_drift"] for p in r.get("leapfrog", {})}, r.get("euler", {}).get("growth"), flush=True)
     out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "gates3.json")
     json.dump(clean(res), open(out, "w"), allow_nan=False)

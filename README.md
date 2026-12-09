@@ -9,6 +9,18 @@ The subject is low-frequency sound in a plan model of the Grote Zaal of Amsterda
 
 The v1/v2 results page is `web/index.html` (serve with `python -m http.server -d web`); the v3 ticket study is `web3/index.html`.
 
+## v3.2 prototype: impedance boundaries (Dec 2026)
+
+- **What changed.** Walls, ceiling and the seated audience now absorb through a locally reacting surface
+  impedance, v·n = Y p. It is one SymPy term in `dsl3.py`, lowered with the existing Crank–Nicolson split.
+  It replaces the volumetric audience drag, which saturates.
+- **Gates.** G0b (symbolic), G3b (reciprocity, 4.2e-15), G4 (per-step energy balance, 2.4e-16) and G5
+  (reflection vs (1 − ξ)/(1 + ξ)) all pass.
+- **Calibration on the 20 cm grid.** Volumetric σ stalls at 2.75–3.2 s and gets worse at σ = 8100. The
+  impedance model reaches T20 2.24 / 2.20 s (63 / 125 Hz) with ξ_wall = 0.01 and ξ_audience = 0.3.
+- **Status.** The seat ranking on this page still comes from v3.1. The 6.25 cm GPU run with impedance
+  boundaries is next. Details are in `milestone/MILESTONE_v3.md`.
+
 ## v3.1: corrected after review (current result)
 
 An outside review of the published v3 page reported four faults. All four were confirmed in the data,

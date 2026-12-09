@@ -106,6 +106,7 @@ class Grid3:
     am: np.ndarray       # air mask (float32, 1 = air)
     sig: np.ndarray      # damping per cell (1/s)
     floor_k: np.ndarray  # (nx, ny) index of the first air cell above the local floor + ear height (for slices)
+    beta: np.ndarray = None   # boundary-impedance term per air cell, sum_f Y_f / dx (1/(Pa s)); None = rigid
 
     def cell(self, pts):
         return np.clip((np.asarray(pts) / self.dx).astype(int), 0, [self.nx - 1, self.ny - 1, self.nz - 1])
@@ -134,7 +135,38 @@ class Grid3:
         return np.array(cells, np.int32), w
 
 
-def build(dx, sigma_audience=8.0, sigma_orchestra=None, box=False):
+RHO_C = 1.2 * 343.0
+
+
+def impedance_beta(am, ys, sides, dx):
+    """beta = sum over the closed faces of each air cell of Y_f / dx (dsl3). A face is closed when the
+    neighbour is solid (Y_f = ys of that solid cell) or lies outside the grid (Y_f = sides[x0, x1, y0, y1, z0, z1]).
+    Admittances in m/(Pa s). Built axis by axis in float32 to keep memory at one extra grid."""
+    air = am > 0
+    b = np.zeros(am.shape, np.float32)
+    for ax in range(3):
+        n = am.shape[ax]
+        def sl(a, b_):
+            idx = [slice(None)] * 3
+            idx[ax] = slice(a, b_)
+            return tuple(idx)
+        # neighbour at +1: cells 0..n-2 look at 1..n-1
+        nb_solid = ~air[sl(1, n)]
+        b[sl(0, n - 1)] += np.where(air[sl(0, n - 1)] & nb_solid, ys[sl(1, n)], 0)
+        nb_solid = ~air[sl(0, n - 1)]
+        b[sl(1, n)] += np.where(air[sl(1, n)] & nb_solid, ys[sl(0, n - 1)], 0)
+        b[sl(0, 1)] += np.where(air[sl(0, 1)], sides[2 * ax], 0)
+        b[sl(n - 1, n)] += np.where(air[sl(n - 1, n)], sides[2 * ax + 1], 0)
+    b /= dx
+    return b
+
+
+def build(dx, sigma_audience=8.0, sigma_orchestra=None, box=False, surface=None):
+    """surface (v3.2): None keeps the v3.1 model (rigid walls, volumetric audience drag sigma_audience).
+    A dict {"wall": xi, "ceiling": xi, "audience": xi} of normalised admittances xi = rho c / Z switches to
+    locally reacting impedance boundaries: every wall, slab, stage and organ face gets xi_wall, the ceiling
+    xi_ceiling, and the occupied seats become solid 1 m blocks whose faces get xi_audience. No damping
+    touches the air (sigma_audience is ignored; the orchestra layer defaults to 0)."""
     nx, ny, nz = int(round(LX / dx)), int(round(LY / dx)), int(round(LZ / dx))
     xs, ys, zs = ((np.arange(n) + 0.5) * dx for n in (nx, ny, nz))
     X, Y, Z = xs[:, None, None], ys[None, :, None], zs[None, None, :]          # broadcast, not materialised
@@ -169,9 +201,13 @@ def build(dx, sigma_audience=8.0, sigma_orchestra=None, box=False):
             lay[sl] = np.where(occ[sl], np.minimum(lay[sl], z0), z0)
             occ[sl] = True
         L3 = occ[:, :, None] & (Z >= lay[:, :, None]) & (Z < lay[:, :, None] + SEAT_LAYER)
-        sig[full(L3) & (am > 0)] = sigma_audience
+        if surface is None:
+            sig[full(L3) & (am > 0)] = sigma_audience
+        else:
+            aud = full(L3) & (am > 0)            # seat blocks: solid, absorbing faces
+            am[aud] = 0
         # the orchestra itself (players and chairs) on the stage floor, lighter
-        so = 0.5 * sigma_audience if sigma_orchestra is None else sigma_orchestra
+        so = (0.5 * sigma_audience if surface is None else 0.0) if sigma_orchestra is None else sigma_orchestra
         # v3.1: not on the podium benches (seated audience there, already covered by the seat layer)
         bench = ((X2 < 12.9) & ((Y2 < ORCH_Y[0]) | (Y2 > ORCH_Y[1])))[:, :, None]
         orch = (X < STAGE_FRONT) & (X > 5.5) & (Y > 4.5) & (Y < 23.5) & (Z >= zf) & (Z < zf + 1.3) & (am > 0) & (sig == 0) & ~bench
@@ -179,4 +215,13 @@ def build(dx, sigma_audience=8.0, sigma_orchestra=None, box=False):
     # ear-height slice index for visualisation: local floor + ear height
     zf2 = stage_floor(X2, Y2) if not box else np.zeros((nx, ny))
     fk = np.clip(((zf2 + EAR) / dx).astype(int), 0, nz - 1).astype(np.int32)
-    return Grid3(dx, nx, ny, nz, am, sig, fk)
+    beta = None
+    if surface is not None:
+        yw, yc = surface["wall"] / RHO_C, surface.get("ceiling", surface["wall"]) / RHO_C
+        ys = np.full(am.shape, yw, np.float32)
+        if not box:
+            ys[aud] = surface["audience"] / RHO_C
+            del aud
+        beta = impedance_beta(am, ys, (yw, yw, yw, yw, yw, yc), dx)
+        del ys
+    return Grid3(dx, nx, ny, nz, am, sig, fk, beta)

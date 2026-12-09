@@ -1,0 +1,17 @@
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/q1/Library/Caches/warp/1.20.0
+Module acoustic3d_f32_0890792782 6952c29 load on device 'cpu' took 1.83 ms  (cached)
+[14:44:30] groups [1, 4, 6, 8] step 0/6601  0s  eta 479s
+[14:46:45] groups [1, 4, 6, 8] step 2000/6601  135s  eta 311s
+[14:49:05] groups [1, 4, 6, 8] step 4000/6601  275s  eta 179s
+[14:51:31] groups [1, 4, 6, 8] step 6000/6601  421s  eta 42s
+[14:52:13] setting {"wall": 0.01, "ceiling": 0.01, "audience": 0.3} {'bands': {63: {'T20': 2.243583564769568, 'EDT': 1.6740849646534122, 'n_fit': 280}, 125: {'T20': 2.2001053879467367, 'EDT': 1.9161441676506659, 'n_fit': 280}}, 'wall_s': 462.6264588832855, 'steps': 6601}
+[14:52:13] groups [1, 4, 6, 8] step 0/6601  0s  eta 626s
+[14:54:23] groups [1, 4, 6, 8] step 2000/6601  130s  eta 298s
+[14:56:41] groups [1, 4, 6, 8] step 4000/6601  268s  eta 174s
+[14:58:54] groups [1, 4, 6, 8] step 6000/6601  401s  eta 40s
+[14:59:34] setting {"wall": 0.01, "ceiling": 0.01, "audience": 1.0} {'bands': {63: {'T20': 1.7340564972609191, 'EDT': 1.504578025636565, 'n_fit': 280}, 125: {'T20': 2.0846948708224993, 'EDT': 1.8622882908188456, 'n_fit': 280}}, 'wall_s': 441.0561079978943, 'steps': 6601}

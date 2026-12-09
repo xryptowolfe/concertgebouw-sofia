@@ -42,7 +42,7 @@ def g1_energy(dx=0.5, steps=4000, euler_steps=1500):
             wp.launch(s.k.step_v, (g.nx + 1, g.ny + 1, g.nz + 1), [s.p, s.vx, s.vy, s.vz, s.am, s.sig, *s.args], device=s.dev)
             if rec:
                 E.append((n, s.energy(*vo)))
-            wp.launch(s.k.step_p, (g.nx, g.ny, g.nz), [s.vx, s.vy, s.vz, s.p, s.am, *s.args], device=s.dev)
+            wp.launch(s.k.step_p, (g.nx, g.ny, g.nz), [s.vx, s.vy, s.vz, s.p, s.am, s.bt, *s.args], device=s.dev)
         e = np.array([v for _, v in E])
         out[prec] = {"steps": steps, "sim_s": steps * s.dt, "max_rel_drift": float(np.abs(e / e[0] - 1).max()),
                      "trace": [[int(n), float(v / e[0])] for n, v in E[::4]]}
@@ -58,7 +58,7 @@ def g1_energy(dx=0.5, steps=4000, euler_steps=1500):
             P = s.p.numpy()
             Ee.append((n, float((P ** 2).sum() / (2 * 1.2 * C ** 2) + 0.5 * 1.2 * sum((f.numpy() ** 2).sum() for f in vo))))
         wp.launch(s.k.step_v, (g.nx + 1, g.ny + 1, g.nz + 1), [s.p, s.vx, s.vy, s.vz, s.am, s.sig, *s.args], device=s.dev)
-        wp.launch(s.k.step_p, (g.nx, g.ny, g.nz), [*vo, s.p, s.am, *s.args], device=s.dev)
+        wp.launch(s.k.step_p, (g.nx, g.ny, g.nz), [*vo, s.p, s.am, s.bt, *s.args], device=s.dev)
     ee = np.array([v for _, v in Ee])
     grow = float(ee[-1] / ee[0]) if np.isfinite(ee[-1]) else float("inf")
     ok = out["f64"]["max_rel_drift"] < 1e-9 and out["f32"]["max_rel_drift"] < 1e-4 and grow > 100
@@ -182,3 +182,129 @@ def g3_reciprocity(dx=0.5, sim_s=1.0):
             "criterion": "max |h_AB - h_BA| / max |h_AB| < 1e-10 (float64)", "status": "PASS" if err < 1e-10 else "FAIL",
             "rel_err": err, "steps": n, "trace_ab": h[0][::20].tolist(), "trace_ba": h[1][::20].tolist(),
             "dt20": 20 * s.dt, "wall_s": round(time.time() - t0, 1)}
+
+
+# ---------------- v3.2: locally reacting surface impedance (dsl3 beta term) ----------------
+SURF_TEST = {"wall": 0.05, "ceiling": 0.05, "audience": 0.5}
+
+
+def g0b_boundary_symbolic():
+    ok = dsl3.check_energy_identity() and dsl3.check_boundary_dissipation()
+    return {"name": "Energy identity with the impedance term, and the term equals the face flux Y p^2",
+            "criterion": "de/dt + div(pv) = -rho sigma |v|^2 - beta p^2 + pS/(rho c^2) exactly; -beta p^2 = -(Y p) p dx^2 / dx^3",
+            "status": "PASS" if ok else "FAIL"}
+
+
+def g4_impedance_energy(dx=0.5, steps=1500):
+    """Real hall with impedance walls, ceiling and seat blocks, no sigma: the discrete energy must fall by exactly
+    the Crank-Nicolson boundary loss each step, E(n+1) - E(n) = -dt sum beta ((p(n+1) + p(n)) / 2)^2 dV."""
+    t0 = time.time()
+    g = hall3.build(dx, surface=SURF_TEST)
+    p0 = _blob(g, (25.0, 12.0, 6.0), 1.2)
+    out = {}
+    for prec in ("f64", "f32"):
+        s = solver3.Acoustic3D(g, precision=prec)
+        s.reset(p0)
+        vo = [s.zeros(f.shape) for f in (s.vx, s.vy, s.vz)]
+        bt = g.beta.astype(np.float64)
+        E, D = [], []
+        for n in range(steps):
+            for o, f in zip(vo, (s.vx, s.vy, s.vz)):
+                wp.copy(o, f)
+            wp.launch(s.k.step_v, (g.nx + 1, g.ny + 1, g.nz + 1), [s.p, s.vx, s.vy, s.vz, s.am, s.sig, *s.args], device=s.dev)
+            E.append(s.energy(*vo))
+            pn = s.p.numpy().astype(np.float64)
+            wp.launch(s.k.step_p, (g.nx, g.ny, g.nz), [s.vx, s.vy, s.vz, s.p, s.am, s.bt, *s.args], device=s.dev)
+            pm = 0.5 * (s.p.numpy().astype(np.float64) + pn)
+            D.append(s.dt * float((bt * pm * pm).sum()) * dx ** 3)
+        E, D = np.array(E), np.array(D)
+        res = np.abs(E[1:] - E[:-1] + D[:-1]) / E[0]
+        out[prec] = {"max_balance_residual": float(res.max()), "energy_left": float(E[-1] / E[0]),
+                     "monotone": bool(np.all(np.diff(E) <= 1e-15 * E[0] if prec == "f64" else np.diff(E) <= 1e-6 * E[0])),
+                     "trace": E[::25].tolist()}
+    ok = out["f64"]["max_balance_residual"] < 1e-12 and out["f32"]["max_balance_residual"] < 1e-5 and out["f64"]["monotone"] \
+        and out["f64"]["energy_left"] < 0.9
+    return {"name": "Discrete energy balance with impedance boundaries in the 3-D hall",
+            "criterion": "every step |E(n+1) - E(n) + dt sum beta pbar^2 dV| / E0 < 1e-12 (float64), < 1e-5 (float32); energy never rises",
+            "status": "PASS" if ok else "FAIL", "surface": SURF_TEST, "steps": steps, "dx": dx, **{k: v for k, v in out.items()},
+            "wall_s": round(time.time() - t0, 1)}
+
+
+def g3b_reciprocity_impedance(dx=0.5, sim_s=1.0):
+    """g3 with impedance boundaries instead of volumetric drag."""
+    t0 = time.time()
+    g = hall3.build(dx, surface=SURF_TEST)
+    A = np.array([12.0, 10.0, float(hall3.stage_floor(12.0, 10.0)) + 1.0])
+    B = np.array([41.0, 20.0, hall3.BALC_Z + 1.6])
+    s = solver3.Acoustic3D(g, precision="f64")
+    n = int(sim_s / s.dt)
+    from .signals import training_pulse
+    amp = s.arr(training_pulse(n, s.dt, 20.0, 120.0)[:, None])
+    h = []
+    for src, rcv in ((A, B), (B, A)):
+        s.reset()
+        s.set_sources([(g.cell(src[None]), np.array([1.0 / g.dx ** 3]))])
+        s.set_receivers(g.cell(rcv[None]))
+        rp, rv = s.zeros((n, 1)), tuple(s.zeros((n, 1)) for _ in range(3))
+        for i in range(n):
+            s.step(amp, i)
+            s.record(rp, rv, i)
+        h.append(rp.numpy()[:, 0])
+    err = float(np.abs(h[0] - h[1]).max() / np.abs(h[0]).max())
+    return {"name": "Reciprocity with impedance boundaries (stage desk <-> rear balcony seat)",
+            "criterion": "max |h_AB - h_BA| / max |h_AB| < 1e-10 (float64)", "status": "PASS" if err < 1e-10 else "FAIL",
+            "rel_err": err, "steps": n, "wall_s": round(time.time() - t0, 1)}
+
+
+def _duct_reflection(xi, dx, L=30.0, x0=15.0, xm=22.0, w=0.3, ppw=()):
+    nx, ny, nz = int(round(L / dx)), 2, 2
+    am = np.ones((nx, ny, nz), np.float32)
+    beta = hall3.impedance_beta(am, np.zeros_like(am), (0.0, xi / hall3.RHO_C, 0, 0, 0, 0), dx)
+    g = hall3.Grid3(dx, nx, ny, nz, am, np.zeros_like(am), np.zeros((nx, ny), np.int32), beta)
+    s = solver3.Acoustic3D(g, precision="f64")
+    X = (np.arange(nx) + 0.5) * dx
+    s.reset(np.broadcast_to(np.exp(-(X - x0) ** 2 / (2 * w * w))[:, None, None], am.shape))
+    s.set_receivers(np.array([[int(xm / dx), 0, 0]]))
+    n = int((2 * L - x0 - xm + 3) / C / s.dt)
+    rp, rv = s.zeros((n, 1)), tuple(s.zeros((n, 1)) for _ in range(3))
+    for i in range(n):
+        s.step()
+        s.record(rp, rv, i)
+    u = rp.numpy()[:, 0]
+    t = (np.arange(n) + 1) * s.dt
+    hw = 6 * w if not ppw else 2.5
+    win = lambda d: np.abs(t * C - d) < hw
+    inc, ref = u[win(xm - x0)], u[win(2 * L - x0 - xm)]
+    r = np.sqrt((ref ** 2).sum() / (inc ** 2).sum()) * np.sign(ref[np.abs(ref).argmax()] * inc[np.abs(inc).argmax()])
+    if not ppw:
+        return float(r)
+    nf = 1 << 14
+    Fi, Fr = np.fft.rfft(inc, nf), np.fft.rfft(ref, nf)
+    f = np.fft.rfftfreq(nf, s.dt)
+    spec = {}
+    for q in ppw:
+        k = int(np.argmin(np.abs(f - C / (q * dx))))
+        spec[q] = complex(Fr[k] / Fi[k])
+    return float(r), spec
+
+
+def g5_reflection(xis=(0.0, 0.05, 0.25, 0.5, 1.0, 2.0, 4.0)):
+    """Plane wave in a rigid duct hitting an impedance end wall: R must equal (1 - xi) / (1 + xi).
+    The impedance acts on the cell next to the face (half a cell from it), so the complex R carries an
+    O(k dx) error: |R| converges at second order where R != 0 and at first order at the matched point."""
+    t0 = time.time()
+    rows = []
+    PPW = (8, 12, 16, 32)
+    _, rig = _duct_reflection(0.0, 0.025, w=0.08, ppw=PPW)       # same path, rigid end: removes propagation and windowing
+    for xi in xis:
+        th = (1 - xi) / (1 + xi)
+        r1, r2 = _duct_reflection(xi, 0.05), _duct_reflection(xi, 0.025)
+        _, sp_ = _duct_reflection(xi, 0.025, w=0.08, ppw=PPW)
+        sp_ = {q: float(abs(sp_[q] / rig[q])) for q in PPW}
+        rows.append({"xi": xi, "R_theory": th, "R_dx0.05": r1, "R_dx0.025": r2, "err_dx0.05": abs(r1 - th), "err_dx0.025": abs(r2 - th),
+                     "absR_vs_ppw": sp_, "abs_err_8ppw": abs(sp_[8] - abs(th)), "abs_err_16ppw": abs(sp_[16] - abs(th))})
+    ok = all(r["err_dx0.025"] < 0.02 for r in rows) and all(r["err_dx0.05"] / max(r["err_dx0.025"], 1e-14) > 1.8 for r in rows if r["xi"] > 0)
+    return {"name": "Normal-incidence reflection from an impedance wall vs R = (1 - xi) / (1 + xi), xi = rho c / Z",
+            "criterion": "pulse (width 0.3 m) in a rigid duct: |R - R_theory| < 0.02 on the 2.5 cm grid for every xi, and the error "
+                         "falls at least first order (x1.8) from 5 cm to 2.5 cm; |R(f)| at 8 / 12 / 16 / 32 points per wavelength reported",
+            "status": "PASS" if ok else "FAIL", "rows": rows, "wall_s": round(time.time() - t0, 1)}
