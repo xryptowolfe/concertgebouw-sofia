@@ -6,7 +6,8 @@
 Environment: DX (m, default 0.25), DEVICE (cpu | cuda:0), SIGMA (audience damping, 1/s), RIR_S (s, default 2.4),
 OUT (output folder, default results/c3d_dx<DX>). Same code on CPU and CUDA.
 Outputs per group: impulse_G.npz with
-  p, vx, vy, vz  (n_out, 1954) float16 (rho c v, cell-centred), resampled to fs_out = 3 * fmax (fmax = c / (8 dx)), scaled by 'scale'
+  p, vx, vy, vz  (n_out, 1954) float16 (rho c v, cell-centred), multiplied back by 'scale' (one value per seat from v3.2,
+                 a single scalar before), resampled to fs_out = 3 * fmax (fmax = c / (8 dx)), scaled by 'scale'
   slices (optional): ear-height plan and long section every 4 ms for 0.32 s, groups 0, 1, 8 only
 """
 import json
@@ -138,7 +139,10 @@ def impulse(groups):
         V *= 1.2 * 343.0                          # rho c v: pressure units, comparable with p
         Vy = V[:, :, 1]
         pulse_o, _ = resample_out(pulse[:, None], s.dt, fs_out)
-        sc = float(max(np.abs(P).max(), np.abs(V).max()))
+        # per-seat scale (v3.2): a far seat starts 20-25 dB below a front-row seat, and with one global scale its
+        # -25 dB decay tail would sit ~50 dB down, in float16 quantisation noise. scale[q] = max |p, rho c v| at seat q.
+        sc = np.maximum(np.abs(P).max(0), np.abs(V).max((0, 2))).astype(np.float32)
+        sc[sc == 0] = 1.0
         extra = {}
         if sl:
             extra = {"plan": np.array([a for a, _ in sl]), "section": np.array([b for _, b in sl]), "slice_dt": 0.004,

@@ -35,7 +35,7 @@ fixed.
 | 2 | The worst seat is a double-bass source collision, not an acoustic dead spot | Confirmed: the second bass point (9.2, 21.4) sat on the Podium R bench, 0.35 m from an ear | The bass section was placed on the podium bench | Basses moved to (13.4, 21.0) and (12.2, 18.0) on the orchestra floor, at least 3.9 m from any seat. The closest any source now comes to a seat is 1.9 m |
 | 3 | The decay panel never draws the selected seat's curve | Confirmed: only the hall median was exported | — | Per-seat Schroeder curves are exported for every explorer seat and drawn solid |
 | 4a | 2.23 s calibration versus 2.43 s seat median | Confirmed, and worse than reported | The calibration fitted T20 on 1.6 s records. The same method on the 2.4 s records gives 2.67 s (125 and 250 Hz octaves), so the model rings about 20 % longer than the real hall (2.2 s), not "about 1 % long" | Reported plainly. The absorption had already saturated, so σ cannot fix it; wall and ceiling absorption is the proper fix (future work) |
-| 4b | 0.0e+0 in the gate table | Confirmed | The site builder rounded to 4 decimal places | 4 significant figures (5.8e-14, 8.8e-6, 2.2e-15) |
+| 4b | 0.0e+0 in the gate table | Confirmed | The site builder rounded to 4 decimal places | 4 significant figures (5.8e-14, 8.8e-6, 2.5e-15; G3 was 2.2e-15 on the v3 geometry, 2.47e-15 on the v3.1 rerun) |
 | 4c | Wavefront player re-reads mask pixels every frame; the plan's step at the stage front looks like an artefact | Confirmed | — | Mask pixels are cached once; a labelled stage-front line is drawn |
 
 ## Results (v3.1, 6.25 cm, final)
@@ -51,10 +51,21 @@ fixed.
 - **Top seats.** All of the top 10 are front stalls (Zaal front L/R, rows 6–8) at €130.90.
 - **Seat to avoid.** Podium R, row 6, seat 10: the double basses dominate, at G +5.7 dB. With the basses moved,
   this is now a genuine verdict and not a source collision.
-- **Price buys little sound.** Price and score have a rank correlation of only 0.13. The €130.90 zone has the
-  best median score; the €174.90 zone does not.
-- **What v3.1 changed.** The score's rank correlation with v3 is 0.84. LF now stays within 0.09–0.99; v3
-  reached 1.78.
+- **Price buys little sound.** Price and score have a rank correlation of only 0.13.
+  - Among the zones with seats on sale, the €130.90 zone has the best median score (0.32); the €174.90 zone's
+    median is −0.10.
+  - The €29 zone has the highest median of all (0.63), because it is mostly front-stalls rows 0–3 and
+    rear-stalls row 0. None of its seats were on sale.
+- **What v3.1 changed.** The score's rank correlation with v3 is 0.84.
+- **LF.** v3 reached 1.78 (69 seats above 1). In v3.1, Beethoven LF is 0.04–0.99 with no seat above 1;
+  Sibelius LF is 0.03–1.17, with two seats still above 1:
+  - Podium L, row 14, seat 35: 1.02.
+  - Rear balcony L, row 3, seat 83: 1.17.
+
+  Both ear cells and their 26 neighbours are undamped air with no solid face, so this is not the v3 sampling
+  bug. The likely cause is real wave physics: a broadband (unfiltered) LF from one dominant point source (the
+  soloist) can exceed 1 where the pressure is near a node and the particle velocity is large. ISO 3382-1 LF is
+  defined in octave bands (125–1000 Hz), which would suppress this; switching to it is listed for v4.
 - **Reverberation.** Median T20 / EDT, 125–500 Hz: 2.66 / 1.47 s for Beethoven and 2.57 / 1.57 s for Sibelius.
   The real hall is 2.2 s, so the model rings about 20 % too long.
 - **Row 0.** The row-0 side seats include a few very high scorers, caused by strong reflections off the
@@ -93,6 +104,28 @@ fixed.
 - Verification gates:
   - G2 (box modes) fails at 0.5 m by one dispersion-shifted peak and passes at 0.25 m. Both are reported.
   - G0, G1 and G3 pass.
+
+## After the Sofia-team review (9 Dec 2026)
+
+Done:
+- Corrected three claims: Sibelius LF is above 1 at two seats, the €29 zone has the highest median, and G3 is
+  2.47e-15.
+- From v3.2, impulse responses are stored with one float16 scale per seat, so a far seat's decay tail keeps
+  full precision. The v3.1 archives use the old single scale and still load.
+- Seat audio decodes in every browser: the RIRs were 2,058 Hz WAVs, below the 3 kHz minimum browsers decode,
+  and are now written at 8 kHz.
+
+Planned for v4, in priority order:
+1. **Surface-impedance boundaries** (v·n = p/Z on wall, ceiling and audience faces, Crank–Nicolson in
+   `dsl3.py` / `lower3.py`). This replaces the saturating volumetric audience drag, so T20 can reach 2.2 s.
+2. **A (2,4) staggered stencil**, with a G2 order and dispersion check, so top-tier seat rankings converge
+   under refinement. Today, 8 points per wavelength gives about 2.6 % phase error.
+3. **ISO 3382 octave-band LF.**
+4. **Recorded velocity time-averaged to the pressure time level**, or the half-step stagger documented in the
+   archive.
+5. **Mesh geometry** (`wp.Mesh`) instead of hand-coded inequalities, with balcony-front and coffer scattering.
+6. **GPU housekeeping:** a uint8 air mask, all 9 groups in one process, and differentiable calibration of the
+   wall, ceiling and audience admittances.
 
 ## Bundle contents
 

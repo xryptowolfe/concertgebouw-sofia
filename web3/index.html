@@ -114,6 +114,27 @@ ul.limits li{margin-bottom:8px;max-width:80ch}
   <div class="figs" id="figs"></div>
 </div></header>
 
+<section class="band light" id="listen"><div class="wrap two">
+  <div>
+    <h2>Listen from a seat</h2>
+    <p>Pick a seat and play the programme as the simulation hears it there. Your browser convolves the nine dry instrument stems with that seat's nine simulated impulse responses, one per orchestral group. This is the simulated band only (up to <span class="fm"></span>), so it sounds darker than the hall; the best-ticket cards further down add the extrapolated highs.</p>
+    <div class="ctrl" style="color:var(--ink)">
+      <select id="exSel" aria-label="Seat to listen from" style="font:600 15px 'Source Sans 3';min-height:44px;border-radius:22px;padding:0 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);max-width:100%"></select>
+      <div class="seg" role="radiogroup" aria-label="Piece" id="exProg">
+        <input type="radio" name="exp" id="ex-b" value="beethoven" checked><label for="ex-b">Beethoven</label>
+        <input type="radio" name="exp" id="ex-s" value="sibelius"><label for="ex-s">Sibelius</label>
+      </div>
+      <button id="exPlay">Play this seat</button><button id="exDry">Dry (no hall)</button>
+    </div>
+    <p class="note" id="exStatus"></p>
+  </div>
+  <div class="panel">
+    <h3>Energy decay at this seat</h3>
+    <div class="chart" style="height:180px"><svg id="edc" role="img" aria-label="Energy decay"></svg></div>
+    <p class="note">Programme-weighted Schroeder decay in the 125–500 Hz octaves: the solid line is the selected seat, the dashed line the hall median.</p>
+  </div>
+</div></section>
+
 <section class="mapband" aria-label="Seat map"><div class="mapgrid">
   <div class="hallbox">
     <canvas id="map" width="760" height="1100" role="img" aria-label="Seat plan of the Concertgebouw Main Hall, every seat coloured by its simulated sound"></canvas>
@@ -138,7 +159,7 @@ ul.limits li{margin-bottom:8px;max-width:80ch}
 </div></section>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
-  <a href="#verdict">Best ticket per budget</a><a href="#value">Value</a><a href="#listen">Listen</a><a href="#sections">By section</a><a href="#waves">Wavefronts</a><a href="#how">How it works</a><a href="#limits">Limits</a>
+  <a href="#listen">Listen</a><a href="#verdict">Best ticket per budget</a><a href="#value">Value</a><a href="#sections">By section</a><a href="#waves">Wavefronts</a><a href="#how">How it works</a><a href="#limits">Limits</a>
 </div></nav>
 
 <section class="band light" id="verdict"><div class="wrap">
@@ -163,26 +184,7 @@ ul.limits li{margin-bottom:8px;max-width:80ch}
   </div>
 </div></section>
 
-<section class="band light" id="listen" style="padding-top:0"><div class="wrap two">
-  <div>
-    <h2>Listen from a seat</h2>
-    <p>Pick a seat and play the programme as the simulation hears it there. Your browser convolves the nine dry instrument stems with that seat's nine simulated impulse responses, one per orchestral group. This is the simulated band only (up to <span class="fm"></span>), so it sounds darker than the hall; the cards above add the extrapolated highs.</p>
-    <div class="ctrl" style="color:var(--ink)">
-      <select id="exSel" aria-label="Seat to listen from" style="font:600 15px 'Source Sans 3';min-height:44px;border-radius:22px;padding:0 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);max-width:100%"></select>
-      <div class="seg" role="radiogroup" aria-label="Piece" id="exProg">
-        <input type="radio" name="exp" id="ex-b" value="beethoven" checked><label for="ex-b">Beethoven</label>
-        <input type="radio" name="exp" id="ex-s" value="sibelius"><label for="ex-s">Sibelius</label>
-      </div>
-      <button id="exPlay">Play this seat</button><button id="exDry">Dry (no hall)</button>
-    </div>
-    <p class="note" id="exStatus"></p>
-  </div>
-  <div class="panel">
-    <h3>Energy decay at this seat</h3>
-    <div class="chart" style="height:180px"><svg id="edc" role="img" aria-label="Energy decay"></svg></div>
-    <p class="note">Programme-weighted Schroeder decay in the 125–500 Hz octaves: the solid line is the selected seat, the dashed line the hall median.</p>
-  </div>
-</div></section>
+
 
 <section class="band light" id="sections" style="padding-top:0"><div class="wrap">
   <h2>Section by section</h2>
@@ -192,7 +194,7 @@ ul.limits li{margin-bottom:8px;max-width:80ch}
 
 <section class="band light" id="waves" style="padding-top:0"><div class="wrap">
   <h2>The first third of a second, in 3-D</h2>
-  <p>A short click from one source, at ear height over the whole floor (left, stage at the top) and in a long section through the hall (right, stage on the left, ceiling at the top). Watch the balconies and the ceiling throw the sound back.</p>
+  <p>A short click from one source, at ear height over the whole floor (left, stage at the top) and in a long section through the hall (right, stage on the left, ceiling at the top). Watch the balconies and the ceiling throw the sound back. The hall is drawn over the field: dots are the ticketed seats (hollow dots are balcony seats above the slice), gold dots are the players firing, dashed outlines are the balconies, and the dashed gold line is the stage front, where the ear-height slice steps down from the stage to the stalls.</p>
   <div class="ctrl" style="color:var(--ink)">
     <div class="seg" role="radiogroup" aria-label="Source" id="wfSrc"></div>
     <button id="wfPlay">Play</button><input type="range" id="wfT" min="0" max="1" value="0" step="1" aria-label="Time"><span class="tc" id="wfTc">0 ms</span>
@@ -337,7 +339,7 @@ const exSeats=V.explorer.slice().sort((a,b)=>V.score[b]-V.score[a]);
 $('exSel').innerHTML=exSeats.map(i=>`<option value="${i}">${esc(seatName(seats[i]))} · ${eur(seats[i].price)} · ${ord(Math.round(100*R[i]))} pct</option>`).join('');
 let actx=null,src=null;const bufc={};
 async function buf(u){if(bufc[u])return bufc[u];actx=actx||new AudioContext();const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return bufc[u]=await actx.decodeAudioData(await r.arrayBuffer())}
-async function renderSeat(q,p){const rir=await buf(`data/rir/seat_${q}.wav`);const stems=await Promise.all([...Array(9).keys()].map(k=>buf(`data/audio/stem_${p}_${k}.wav`)));const len=Math.max(...stems.map(b=>b.length))+Math.round(2*actx.sampleRate);const oc=new OfflineAudioContext(1,len,actx.sampleRate);
+async function renderSeat(q,p){const rir=await buf(`data/rir/seat_${q}.wav?v=8k`);const stems=await Promise.all([...Array(9).keys()].map(k=>buf(`data/audio/stem_${p}_${k}.wav`)));const len=Math.max(...stems.map(b=>b.length))+Math.round(2*actx.sampleRate);const oc=new OfflineAudioContext(1,len,actx.sampleRate);
   stems.forEach((st,k)=>{const ir=oc.createBuffer(1,rir.length,rir.sampleRate);ir.copyToChannel(rir.getChannelData(k),0);const cvn=oc.createConvolver();cvn.normalize=false;cvn.buffer=ir;const s=oc.createBufferSource();s.buffer=st;s.connect(cvn);cvn.connect(oc.destination);s.start(0)});
   const out=await oc.startRendering();return out}
 let refGain=null;
@@ -367,7 +369,27 @@ async function wfDraw(){if(!wfK)return;const fp=F['plan_'+wfK],fs=F['sec_'+wfK];
     const md=maskData(mk,f.w,f.h);
     for(let i=0;i<d.data.length;i+=4){const v=(d.data[i]-128)/126;let rgb;if(md[i]<128)rgb=[40,28,30];else if(v>=0)rgb=[226+(214-226)*v,218+(130-218)*v,210+(40-210)*v];else rgb=[226+(47-226)*-v,218+(93-218)*-v,210+(138-210)*-v];d.data[i]=rgb[0];d.data[i+1]=rgb[1];d.data[i+2]=rgb[2];d.data[i+3]=255}
     c.putImageData(d,0,0);cvn.style.width='100%';
-    if(cvn.id==='wfPlan'){const yy=S.geometry.stage_front/S.geometry.L*f.h;c.save();c.setLineDash([5,4]);c.strokeStyle='rgba(214,166,72,.85)';c.lineWidth=1;c.beginPath();c.moveTo(0,yy);c.lineTo(f.w,yy);c.stroke();c.fillStyle='rgba(214,166,72,.95)';c.font='11px sans-serif';c.fillText('stage front: the slice steps down to the stalls here',4,yy-4);c.restore()}}}
+    hallOverlay(c,cvn.id==='wfPlan'?'plan':'sec',f.w,f.h)}}
+function hallOverlay(c,kind,w,h){const G=S.geometry,O=G.outline||{},L=G.L,Wd=G.W,Hh=G.H,k=+wfK,sc=w/300;c.save();
+  const lab=(t,x,y,al)=>{c.font=`700 ${Math.max(10,Math.round(12*sc))}px "Source Sans 3",sans-serif`;c.textAlign=al||'left';c.lineWidth=3;c.strokeStyle='rgba(20,12,14,.75)';c.strokeText(t,x,y);c.fillStyle='rgba(241,233,228,.95)';c.fillText(t,x,y)};
+  const src=(G.orch[k]||[]);
+  if(kind==='plan'){const px=y=>y/Wd*w,py=x=>x/L*h;
+    // seats: the hall's floor plan (parterre and podium solid, balconies hollow)
+    for(const s of V.seats){c.beginPath();c.arc(px(s.Y),py(s.X),Math.max(.9,1.1*sc),0,7);if(s.kind==='parterre'||s.kind==='podium'){c.fillStyle='rgba(27,20,22,.38)';c.fill()}else{c.strokeStyle='rgba(27,20,22,.45)';c.lineWidth=.8;c.stroke()}}
+    c.setLineDash([4,3]);c.lineWidth=1;c.strokeStyle='rgba(27,20,22,.55)';
+    if(O.side_balc_x){const [x0,x1]=O.side_balc_x,b=O.side_balc_y;c.strokeRect(px(0),py(x0),px(b),py(x1)-py(x0));c.strokeRect(px(Wd-b),py(x0),px(b),py(x1)-py(x0));c.strokeRect(0,py(O.rear_balc_x),w,h-py(O.rear_balc_x))}
+    c.setLineDash([]);if(O.organ){const [x0,x1,y0,y1]=O.organ;c.fillStyle='rgba(27,20,22,.7)';c.fillRect(px(y0),py(x0),px(y1)-px(y0),py(x1)-py(x0))}
+    const yy=py(G.stage_front);c.setLineDash([5,4]);c.strokeStyle='rgba(214,166,72,.9)';c.beginPath();c.moveTo(0,yy);c.lineTo(w,yy);c.stroke();c.setLineDash([]);
+    for(const [x,y] of src){c.beginPath();c.arc(px(y),py(x),3.2*sc,0,7);c.fillStyle='#d6a648';c.fill();c.strokeStyle='#1b1416';c.lineWidth=1;c.stroke()}
+    if(O.organ)lab('organ',px((O.organ[2]+O.organ[3])/2),py(O.organ[1])+11*sc,'center');
+    lab('stage',6,yy-6*sc,'left');lab('stage front',w-6,yy+14*sc,'right');lab('stalls',w/2,py((G.stage_front+O.rear_balc_x)/2),'center');
+    if(O.side_balc_x){lab('side balcony',px(O.side_balc_y)+3,py(O.side_balc_x[0])-4,'left');lab('rear balcony',w/2,py(O.rear_balc_x)+13*sc,'center')}
+  }else{const px=x=>x/L*w,pz=z=>h-z/Hh*h,ys=O.section_y!=null?O.section_y:12.4;
+    for(const s of V.seats){if(Math.abs(s.Y-ys)>2.5)continue;c.beginPath();c.arc(px(s.X),pz(s.Z),Math.max(.9,1.1*sc),0,7);c.fillStyle='rgba(27,20,22,.45)';c.fill()}
+    src.forEach(([x,y],i)=>{if(Math.abs(y-ys)>4)return;const zz=((O.orch_z||{})[k]||[])[i];if(zz==null)return;c.beginPath();c.arc(px(x),pz(zz),3*sc,0,7);c.fillStyle='#d6a648';c.fill();c.strokeStyle='#1b1416';c.stroke()});
+    lab('organ',px(2.6),pz(11),'left');lab('stage',px(7),pz(0)-6*sc,'center');lab('stalls',px(27),pz(0)-6*sc,'center');lab('rear balcony',w-6,pz(7.4),'right');lab('ceiling',px(22),pz(Hh)+16*sc,'center');
+  }
+  c.restore()}
 $('wfSrc').addEventListener('change',e=>{wfK=e.target.value;wfDraw()});
 $('wfT').oninput=e=>{wfI=+e.target.value;wfDraw()};
 $('wfPlay').onclick=()=>{if(wfTimer){clearInterval(wfTimer);wfTimer=null;$('wfPlay').classList.remove('on');$('wfPlay').textContent='Play';return}$('wfPlay').classList.add('on');$('wfPlay').textContent='Pause';wfTimer=setInterval(()=>{const n=F['plan_'+wfK].n;wfI=(wfI+1)%n;$('wfT').value=wfI;wfDraw()},90)};
@@ -385,7 +407,7 @@ $('limitsList').innerHTML=[
  `<b>Grid convergence: zones yes, single seats not quite.</b> The whole survey was repeated on a grid twice as coarse (12.5 cm). Compared within the same frequency band, the metrics agree well across seats (rank correlation ${CV?CV.grid.beethoven.G.toFixed(2):'–'} for strength, ${CV?CV.grid.beethoven.C80.toFixed(2):'–'} for clarity, ${CV?CV.grid.beethoven.LF.toFixed(2):'–'} for envelopment, ${CV?CV.grid.beethoven.MIX.toFixed(2):'–'} for section balance). The combined score agrees at ${CV?CV.grid.score_spearman.toFixed(2):'–'}, and only ${CV?Math.round(CV.grid.top_decile_overlap*100):'–'} % of the top-tenth seats are the same on both grids. Treat the best-per-budget picks as the best area to buy in, not the one magic seat.`,
  `<b>Players are points, not instruments.</b> Every group radiates equally in all directions; real violins, horns and the solo violin are strongly directional, which matters most for podium seats behind the orchestra. Orchestral seating is assumed, not confirmed for this concert. Read the podium verdicts as an upper bound.`,
  `<b>The score is a heuristic.</b> Each term is a rank-based normal score over all 1,954 seats. It adds envelopment, soloist balance (Sibelius) and strength, where strength is judged by its distance from a preferred band of 0 to +4 dB above the hall median, so louder is not always better. It subtracts distance from neutral clarity, colouration, and section imbalance (one section far louder than the rest, as beside the timpani). Sight lines, comfort, legroom and the joy of watching the conductor's face from the podium are not in it.`,
- `<b>Corrected after review (v3.1).</b> An outside reviewer found four faults in the first version. Envelopment (LF) went above 1 and jumped between neighbouring podium seats: some ear points sat inside the audience damping layer, and “lateral” was the hall's cross axis for every seat. One double-bass position sat on the podium bench among the seats, which made the “seat to avoid” a source collision. The decay panel drew only the hall median. Tiny gate values were rounded to zero. All four are fixed, the whole GPU survey was rerun, and the ranking moved (rank correlation with the first version 0.84).`,
+ `<b>Corrected after review (v3.1).</b> An outside reviewer found four faults in the first version. Envelopment (LF) went above 1 and jumped between neighbouring podium seats: some ear points sat inside the audience damping layer, and “lateral” was the hall's cross axis for every seat. One double-bass position sat on the podium bench among the seats, which made the “seat to avoid” a source collision. The decay panel drew only the hall median. Tiny gate values were rounded to zero. All four are fixed, the whole GPU survey was rerun, and the ranking moved (rank correlation with the first version 0.84). Two seats still read LF above 1 in the concerto (Podium L row 14 seat 35, 1.02; Rear balcony L row 3 seat 83, 1.17); their ear points are clean air, so this is real wave physics of an unfiltered measure near a pressure node, not the old sampling fault. The standard ISO 3382 measure is band-limited, which would remove it.`,
  `<b>Row 0 is not a normal row.</b> The side seats in row 0 of the front stalls sit close to the side-balcony front, whose shape is estimated, and get strong early side reflections. A few score very high, which is why the €29 and €59 zones have top “best seats”. They are cheap for a reason the score cannot see: sight lines.`,
  `<b>Availability is a snapshot.</b> Seats on sale were read once from the public ticket page; they change by the minute. Nothing here buys or reserves anything.`].map(t=>`<li>${t}</li>`).join('');
 })();

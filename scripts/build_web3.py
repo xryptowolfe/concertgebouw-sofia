@@ -82,7 +82,12 @@ def main(run):
         "geometry": {"L": hall3.LX, "W": hall3.LY, "H": hall3.LZ, "groups": hall3.GROUPS,
                      "orch": {str(k): pts for k, pts in hall3.ORCH.items()}, "stage_front": hall3.STAGE_FRONT,
                      "svg": {"x0": hall3.SVG_X0, "y0": hall3.SVG_Y0, "w": hall3.SVG_W, "l": hall3.SVG_L},
-                     "estimates": {"stage_h": hall3.STAGE_H, "balcony_z": hall3.BALC_Z, "podium_top": hall3.PODIUM_ZMAX}},
+                     "estimates": {"stage_h": hall3.STAGE_H, "balcony_z": hall3.BALC_Z, "podium_top": hall3.PODIUM_ZMAX},
+                     # hall outline for the wavefront overlays
+                     "outline": {"organ": hall3.ORGAN, "side_balc_y": hall3.SIDE_BALC_Y, "side_balc_x": hall3.SIDE_BALC_X,
+                                 "rear_balc_x": hall3.REAR_BALC_X, "orch_y": hall3.ORCH_Y, "ear": hall3.EAR,
+                                 "section_y": hall3.ORCH[0][0][1],
+                                 "orch_z": {str(k): [round(float(hall3.stage_floor(x, y)) + hh, 2) for x, y, hh in pts] for k, pts in hall3.ORCH.items()}}},
         "fields": fields,
         "gates": {k: {kk: vv for kk, vv in g.items() if kk not in ("spectrum", "trace_ab", "trace_ba", "peaks")} for k, g in g3.items()},
         "gate2_fine": json.load(open(fine)) if os.path.exists(fine) else None,

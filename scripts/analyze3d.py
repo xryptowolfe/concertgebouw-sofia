@@ -19,6 +19,7 @@ z = rank-based normal score over all seats; the overall score averages the two p
 """
 import json
 import math
+from fractions import Fraction
 import os
 import sys
 
@@ -32,6 +33,7 @@ from sofia_acoustics import hall3, programme
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = 343.0
 FS_AUDIO = 22050
+FS_RIR = 8000                # per-seat 9-channel impulse responses for in-browser convolution
 
 
 def lateral_axes():
@@ -49,12 +51,12 @@ def load(run):
     Z = [np.load(os.path.join(run, f"impulse_{k}.npz")) for k in range(9)]
     fs = float(Z[0]["fs"])
     tp = int(round(float(Z[0]["t_pulse"]) * fs))
-    P = [z["p"][tp:].astype(np.float32) * float(z["scale"]) for z in Z]
+    P = [z["p"][tp:].astype(np.float32) * np.asarray(z["scale"], np.float32) for z in Z]
     if "vx" in Z[0].files:
         ax = lateral_axes().astype(np.float32)
-        V = [(z["vx"][tp:].astype(np.float32) * ax[:, 0] + z["vy"][tp:].astype(np.float32) * ax[:, 1]) * float(z["scale"]) for z in Z]
+        V = [(z["vx"][tp:].astype(np.float32) * ax[:, 0] + z["vy"][tp:].astype(np.float32) * ax[:, 1]) * np.asarray(z["scale"], np.float32) for z in Z]
     else:
-        V = [z["vy"][tp:].astype(np.float32) * float(z["scale"]) for z in Z]
+        V = [z["vy"][tp:].astype(np.float32) * np.asarray(z["scale"], np.float32) for z in Z]
     return Z, fs, P, V
 
 
@@ -279,7 +281,10 @@ def write_audio(run, out, P, fs, fmax, stems, head, expl):
     peak = max(float(np.abs(P[k][:, expl]).max()) for k in range(9))
     for q in expl:
         H = np.stack([P[k][:, q] for k in range(9)], 1) / peak
-        wavfile.write(os.path.join(web, "rir", f"seat_{q}.wav"), int(round(fs)), (H * 32767 * 0.98).astype(np.int16))
+        # browsers decode WAV only at 3 kHz and up (the simulation rate is 3 x fmax, ~2 kHz): resample to 8 kHz
+        r = Fraction(FS_RIR / fs).limit_denominator(1000)
+        H = resample_poly(H.astype(np.float64), r.numerator, r.denominator, axis=0)
+        wavfile.write(os.path.join(web, "rir", f"seat_{q}.wav"), FS_RIR, np.clip(H * 32767 * 0.98, -32767, 32767).astype(np.int16))
     for pname, st in stems.items():
         for k in range(9):
             wavfile.write(os.path.join(web, "audio", f"stem_{pname}_{k}.wav"), FS_AUDIO,

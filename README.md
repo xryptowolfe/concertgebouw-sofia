@@ -17,7 +17,7 @@ convergence run. `milestone/MILESTONE_v3.md` has the full account.
 
 | Fault | Cause | Fix |
 |---|---|---|
-| LF above 1 (69 seats); podium LF jumping 0.03 ↔ 1.8 between neighbours | Overlapping seat patches let a neighbour's higher floor lift the σ = 2700 layer over an ear on the sloped benches; the orchestra damping box also covered the benches; "lateral" was the hall's Y axis for every seat | Lowest floor wins; orchestra layer kept off the benches; vx, vy, vz recorded and LF taken along each listener's left–right axis (perpendicular to the line to the conductor). Now max LF 0.99, no damped ear cell at 6.25 cm |
+| LF above 1 (69 seats); podium LF jumping 0.03 ↔ 1.8 between neighbours | Overlapping seat patches let a neighbour's higher floor lift the σ = 2700 layer over an ear on the sloped benches; the orchestra damping box also covered the benches; "lateral" was the hall's Y axis for every seat | Lowest floor wins; orchestra layer kept off the benches; vx, vy, vz recorded and LF taken along each listener's left–right axis (perpendicular to the line to the conductor). Beethoven LF now 0.04–0.99; Sibelius 0.03–1.17 with two seats above 1 (clean, undamped ear cells: broadband near-node physics, see the milestone report); no damped ear cell at 6.25 cm |
 | "Seat to avoid" was a source collision (G +22 dB) | A double-bass point sat on the Podium R bench, 0.35 m from an ear | Basses moved onto the orchestra floor, ≥ 3.9 m from any seat |
 | Decay panel drew only the hall median | Only the median was exported | Per-seat Schroeder curves for all explorer seats |
 | Gate values shown as 0.0e+0 | Site JSON rounded to 4 decimals | 4 significant figures |
@@ -43,7 +43,7 @@ Podium R row 6 beside the basses. Rank correlation with v3 is 0.84; price vs sco
 | €59 | Zaal rear L, row 30, seat 38 (the only one on sale) | 66th |
 | €29 | none on sale | – |
 
-The €130.90 zone beats the €174.90 zone. Row-0 side seats (€29/€59) contain a few very high scorers because
+Among zones with seats on sale, the €130.90 zone has the best median score (0.32 vs −0.10 for €174.90); the sold-out €29 zone has the highest median overall (0.63) because it is mostly front-stalls rows 0–3. Row-0 side seats (€29/€59) contain a few very high scorers because
 of strong reflections off the estimated side-balcony front; they are probably restricted-view seats, which
 the score cannot see.
 
@@ -99,7 +99,7 @@ Sibelius' Violin Concerto, with the Royal Concertgebouw Orchestra on 27 and 28 J
 | G1 | Discrete energy, real hall geometry, no absorption | PASS: 5.8e-14 (f64), 8.8e-6 (f32); forward Euler overflows |
 | G2 (0.5 m) | Rigid 44 × 28 × 17 m box: every resolvable mode below 20 Hz within one bin; pure (2,1,1) mode on 1 / 0.5 / 0.25 m grids | **FAIL** by one peak: 24/24 modes found, but the (5,0,0) peak at 19.44 Hz sits 0.051 Hz from analytic against a 0.042 Hz bin. That shift is the scheme's numerical dispersion at about 34 cells per wavelength. Orders 2.00005 / 2.0012, matching the discrete dispersion relation to 3e-6 Hz |
 | G2 (0.25 m) | Same test, finer grid | **PASS**: 24/24, maximum error 0.007 Hz, no spurious peaks |
-| G3 | Reciprocity, stage desk ↔ rear balcony seat, f64 | PASS: 2.2e-15 |
+| G3 | Reciprocity, stage desk ↔ rear balcony seat, f64 | PASS: 2.2e-15 (v3 geometry); 2.5e-15 on the v3.1 rerun |
 
 The first G2 design was wrong: "≥ 20 peaks below 14 Hz" is impossible, since only 14 modes exist there, and the
 2 m grid did not divide 17 m. Both test errors were fixed without touching the physics, and the change is
